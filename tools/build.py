@@ -3,7 +3,13 @@
 import json, os, html, datetime
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D=json.load(open(os.path.join(ROOT,'data/wards.json')))
-M=D['meta']; W=D['wards']; OUT=os.path.join(ROOT,'docs')
+M=D['meta']; W=D['wards']
+import urllib.parse
+P=json.load(open(os.path.join(ROOT,'data/photos.json')))
+def img(f,w=1280): return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+urllib.parse.quote(f.replace(' ','_'))+'?width='+str(w)
+def page(f): return 'https://commons.wikimedia.org/wiki/File:'+urllib.parse.quote(f.replace(' ','_'))
+def credit(p): return 'Photo: '+(e(p['author'])+', ' if p['author'] else '')+(e(p['license'])+', ' if p['license'] else '')+'<a href="'+page(p['file'])+'" target="_blank" rel="noopener">Wikimedia Commons</a>'
+OUT=os.path.join(ROOT,'docs')
 BASE='https://yukimarusuke.github.io/livecheck-tokyo'
 TODAY=datetime.date.today().isoformat()
 tokyo_rate=M['tokyo_crime_total_2025']/M['tokyo_population']*1000
@@ -44,7 +50,7 @@ def write(path,s):
 # index
 rows=''.join(f'<tr data-rent="{w["rent"]}"><td><a href="ward/{w["slug"]}.html">{e(w["en"])}</a> <span style="color:#3D4454;font-size:13px">{e(w["ja"])}</span></td><td data-v="{w["rent"]}">{yen(w["rent"])}</td><td class="left" data-v="0">–</td><td data-v="{w["cr"]:.2f}">{w["cr"]:.1f}</td><td data-v="{w["fp"]:.2f}">{w["fp"]:.1f}%</td><td data-v="{w["pop"]}">{w["pop"]:,}</td></tr>' for w in W)
 idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all 23 wards',desc='Compare Tokyo\'s 23 wards for foreign residents: real take-home pay after tax and insurance, money left after rent, safety and foreign population. Official data.',canon=BASE+'/',rel='')+f'''
-<section class="hero"><div class="wrap"><div class="kicker">FOR PEOPLE MOVING TO TOKYO</div><h1>Where in Tokyo can you afford to live?</h1><p>See your real take-home pay after tax and insurance, then how much is left after rent in each of the 23 wards. Built on official Japanese data.</p></div></section>
+<section class="hero photo has" style="background-image:url('{img(P["shibuya"]["file"])}')"><div class="shade"><div class="wrap"><div class="kicker">FOR PEOPLE MOVING TO TOKYO</div><h1>Where in Tokyo can you afford to live?</h1><p>See your real take-home pay after tax and insurance, then how much is left after rent in each of the 23 wards. Built on official Japanese data.</p><div class="hcredit">{e(P["shibuya"]["caption"])} · {credit(P["shibuya"])}</div></div></div></section>
 <main class="wrap">
 {CALC.format(rent='',where='',afterrent='')}
 <h2 id="compare">Compare the 23 wards</h2>
@@ -60,14 +66,20 @@ for w in W:
     links=''.join(f'<a href="{x["slug"]}.html">{e(x["en"])} · {yen(x["rent"])}</a>' for x in sim+[c for c in cheaper if c not in sim])
     cb=w['crime_breakdown']; mx=max(max(cb[k]/w['pop']*1000,AVG[k]) for k,_,_ in CATS)
     bars=''.join(f'<div class="bar"><div class="t"><span><b>{lab}</b> <span style="color:#3D4454;font-size:13px">{sub}</span></span><b>{cb[k]/w["pop"]*1000:.2f}</b></div><div class="g"><i style="width:{cb[k]/w["pop"]*1000/mx*100:.1f}%"></i><u style="left:{AVG[k]/mx*100:.1f}%"></u></div></div>' for k,lab,sub in CATS)
-    sightcards=''.join(f'<div class="sight" data-wiki="{e(t)}" hidden><div class="si"><img alt="" loading="lazy"></div><div class="sb"><div class="st"></div><div class="sx"></div><div class="sc"></div><a class="sl" href="#" target="_blank" rel="noopener" style="font-size:14px;font-weight:700">Read more</a></div></div>' for t in w['sights'])
+    ph=P[w['slug']]
+    def card(t,first):
+        mq=urllib.parse.quote_plus(t+' Tokyo')
+        pic=f'<div class="si"><img src="{img(ph["file"],800)}" alt="{e(ph["caption"])}" loading="lazy"></div>' if first else ''
+        cap=f'<div class="sx">{e(ph["caption"])}</div><div class="sc">{credit(ph)}</div>' if first else ''
+        return f'<div class="sight">{pic}<div class="sb"><div class="st">{e(t)}</div>{cap}<a href="https://www.google.com/maps/search/?api=1&amp;query={mq}" target="_blank" rel="noopener" style="font-size:14px;font-weight:700">Open in Google Maps</a></div></div>'
+    sightcards=''.join(card(t,i==0) for i,t in enumerate(w['sights']))
     q=w['en'].replace(' ','+')
     food=''.join(f'<a href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener">{f}</a>' for f in ['Ramen','Sushi','Izakaya','Halal food','Vegetarian','Vietnamese food','Supermarket'])
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
     after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
     pg=HEAD.format(title=f'Living in {w["en"]}, Tokyo – take-home pay, rent and safety',desc=f'{w["en"]} ward ({w["ja"]}): average rent {yen(w["rent"])}, {w["fp"]:.1f}% foreign residents, {w["cr"]:.1f} crimes per 1,000 people. Calculate your take-home pay and what is left after rent.',canon=f'{BASE}/ward/{w["slug"]}.html',rel='../')+f'''
-<section class="hero photo" id="heroimg"><div class="shade"><div class="wrap"><div class="kicker">TOKYO · {e(w["ja"])}</div><h1>{e(w["en"])} City</h1><p>One of Tokyo's 23 special wards. Population {w["pop"]:,}, of which {w["foreign"]:,} are foreign residents.</p><div class="hcredit" id="herocredit"></div></div></div></section>
+<section class="hero photo has" style="background-image:url('{img(P[w["slug"]]["file"])}')"><div class="shade"><div class="wrap"><div class="kicker">TOKYO · {e(w["ja"])}</div><h1>{e(w["en"])} City</h1><p>One of Tokyo's 23 special wards. Population {w["pop"]:,}, of which {w["foreign"]:,} are foreign residents.</p><div class="hcredit">{e(P[w["slug"]]["caption"])} · {credit(P[w["slug"]])}</div></div></div></section>
 <main class="wrap">
 <div class="grid">
 <div class="card"><div class="l">Average rent</div><div class="v">{yen(w["rent"])}</div><div class="s">per month · {rentline}</div></div>
@@ -81,7 +93,7 @@ for w in W:
 <p class="note">Reported offences per 1,000 residents in {M['crime_year']}. The black line is the 23-ward average. {w["crime"]:,} crimes in total. Counts include crimes against people who work in or visit the ward, so areas with many offices, stations or tourists score higher than their residential streets.</p></div>
 <h2>Things to see</h2>
 <div class="sights">{sightcards}</div>
-<p class="note">Descriptions and photos from Wikipedia and Wikimedia Commons, with each photographer credited.</p>
+<p class="note">Photos from Wikimedia Commons under free licences, credited to each photographer.</p>
 <h2>Food nearby</h2>
 <p style="margin:0">Open Google Maps for places in {e(w["en"])}:</p>
 <div class="chips">{food}</div>
@@ -92,7 +104,7 @@ for w in W:
 <h2>Wards with similar or lower rent</h2>
 <div class="links">{links}</div>
 <p style="margin-top:20px"><a class="btn" href="../index.html#compare">Compare all 23 wards</a></p>
-</main>'''+foot('../','<script src="../assets/wiki.js"></script>')
+</main>'''+foot('../')
     write(f'ward/{w["slug"]}.html',pg)
 # about
 ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',desc='How LiveCheck Tokyo calculates take-home pay and where the data comes from.',canon=BASE+'/about.html',rel='')+f'''
@@ -103,7 +115,7 @@ ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',des
 <h2>Sources</h2><ul>
 <li>{e(M['population_source'])}</li><li>{e(M['crime_source'])}</li><li>{e(M['rent_source'])}</li>
 <li>Japan Health Insurance Association, FY2026 premium rates (Tokyo)</li><li>Ministry of Health, Labour and Welfare, FY2026 employment insurance rates</li><li>National Tax Agency, 2026 withholding tax computer-calculation method</li></ul>
-<h2>Privacy</h2><p>This site uses no cookies, no tracking and no accounts. Salary numbers you type stay in your browser. Ward pages load photos and short descriptions directly from Wikipedia and Wikimedia Commons, and food and video buttons open Google Maps and YouTube; those services see your visit under their own privacy policies.</p>
+<h2>Privacy</h2><p>This site uses no cookies, no tracking and no accounts. Salary numbers you type stay in your browser. Ward pages load photos directly from Wikimedia Commons, and food and video buttons open Google Maps and YouTube; those services see your visit under their own privacy policies.</p>
 <h2>Disclaimer</h2><p>Information is provided for general guidance only and is not tax, legal or financial advice. Check with your employer, city office or a professional for your own case.</p>
 </main>'''+foot('')
 write('about.html',ab)

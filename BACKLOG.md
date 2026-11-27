@@ -8,8 +8,9 @@
 - [ ] Guides: "Year-2 resident tax shock", "Reading a Japanese payslip", "Pension refund when leaving Japan" (official sources only)
 - [ ] Structured data (FAQ / Dataset) for search
 - [ ] Open Graph share image
-- [x] Ward photos and sights from Wikipedia/Wikimedia Commons (loaded in browser, credited)
-- [ ] Verify each sight title loads on the live site; replace ones that do not
+- [x] One credited Commons photo per ward (hero + first sight)
+- [ ] Add 2nd and 3rd sight photos per ward (Commons, verify author and licence on file page)
+- [ ] Fill missing author/licence names in data/photos.json
 - [ ] Room-type rent per ward (e-Stat table 113-2) once data can be fetched
 
 ## Needs the owner's decision (propose, do not do)
