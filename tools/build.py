@@ -95,7 +95,7 @@ for w in W:
     q=w['en'].replace(' ','+')
     def fcard(f):
         p=FP[f]
-        return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],640)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span><span class="fg">See places in {e(w["en"])} →</span></a>'
+        return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],960)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span><span class="fg">See places in {e(w["en"])} →</span></a>'
     food=''.join(fcard(f) for f in FP)
     foodcredit='Food photos: '+'; '.join(f'{e(k)} – '+credit(v).replace('Photo: ','') for k,v in FP.items())
     a=pick_ad(w)
