@@ -43,5 +43,25 @@
   "w": 468,
   "h": 60,
   "note": "A8.net 468x60 banner; shown on the About page."
+ },
+ "by_ward": {
+  "shinjuku": {
+   "enabled": true,
+   "url": "https://px.a8.net/svt/ejp?a8mat=4BGVY2+CF4K36+4EZ2+BZ0Z6",
+   "pixel": "https://www12.a8.net/0.gif?a8mat=4BGVY2+CF4K36+4EZ2+BZ0Z6",
+   "title": "Furnished rooms in the Shinjuku area from the ¥60,000s",
+   "body": "XROSS ONE ROOM (クロスワンルーム) offers rooms with furniture and appliances in the Shinjuku area from the ¥60,000s a month, according to the provider. The site is in Japanese; conditions apply.",
+   "cta": "Check rooms (Japanese site)",
+   "note": "A8.net 新宿エリア6万円台〜"
+  },
+  "toshima": {
+   "enabled": true,
+   "url": "https://px.a8.net/svt/ejp?a8mat=4BGVY2+CF4K36+4EZ2+BZ8OY",
+   "pixel": "https://www17.a8.net/0.gif?a8mat=4BGVY2+CF4K36+4EZ2+BZ8OY",
+   "title": "Furnished rooms in the Ikebukuro area from ¥38,000",
+   "body": "XROSS ONE ROOM (クロスワンルーム) offers rooms with furniture and appliances in the Ikebukuro area from ¥38,000 a month, according to the provider. The site is in Japanese; conditions apply.",
+   "cta": "Check rooms (Japanese site)",
+   "note": "A8.net 池袋エリア3.8万円〜"
+  }
  }
 }
