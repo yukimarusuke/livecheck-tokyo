@@ -71,6 +71,13 @@ if b.get('enabled'):
     idx=idx.replace('</main>',bn+'</main>',1)
 write('index.html',idx)
 # ward pages
+R=AF['_rules']; AVGR=M['wards23_rent_avg']
+def pick_ad(w):
+    if AF.get('by_ward',{}).get(w['slug'],{}).get('enabled'): return AF['by_ward'][w['slug']]
+    g='high_rent' if w['rent']>AVGR else 'low_rent'
+    keys=[k for k in R[g] if AF.get(k,{}).get('enabled')]
+    peers=sorted([x for x in W if (x['rent']>AVGR)==(w['rent']>AVGR) and not AF.get('by_ward',{}).get(x['slug'])],key=lambda x:x['rent'])
+    return AF[keys[peers.index(w)%len(keys)]]
 for w in W:
     sim=sorted([x for x in W if x is not w],key=lambda x:abs(x['rent']-w['rent']))[:3]
     cheaper=sorted([x for x in W if x['rent']<w['rent']],key=lambda x:-x['rent'])[:2]
@@ -91,9 +98,9 @@ for w in W:
         return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],640)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span><span class="fg">See places in {e(w["en"])} →</span></a>'
     food=''.join(fcard(f) for f in FP)
     foodcredit='Food photos: '+'; '.join(f'{e(k)} – '+credit(v).replace('Photo: ','') for k,v in FP.items())
-    a=(AF['furnished_rooms_cheap_b'] if W.index(w)%2 else AF['furnished_rooms_cheap']) if w['rent']>M['wards23_rent_avg'] and AF.get('furnished_rooms_cheap',{}).get('enabled') else (AF['furnished_rooms_b'] if W.index(w)%2 and AF.get('furnished_rooms_b',{}).get('enabled') else AF['furnished_rooms'])
-    a=AF.get('by_ward',{}).get(w['slug']) or a
-    ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p><a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
+    a=pick_ad(w)
+    ctx=f'<p style="margin:-4px 0 12px;font-weight:700">For comparison: average rent in {e(w["en"])} is {yen(w["rent"])} a month.</p>'
+    ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p>{ctx}<a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
     after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
@@ -107,6 +114,7 @@ for w in W:
 <div class="card"><div class="l">Population</div><div class="v">{w["pop"]:,}</div><div class="s">as of Jan 1, 2026</div></div>
 </div>
 {CALC.format(rent=w["rent"],where=" in "+e(w["en"]),afterrent=after)}
+{ad}
 <h2>Safety in detail</h2>
 <div class="bars">{bars}
 <p class="note">Reported offences per 1,000 residents in {M['crime_year']}. The black line is the 23-ward average. {w["crime"]:,} crimes in total. Counts include crimes against people who work in or visit the ward, so areas with many offices, stations or tourists score higher than their residential streets.</p></div>
@@ -121,7 +129,6 @@ for w in W:
 <div class="chips"><a href="https://www.youtube.com/results?search_query={e((w["en"]+" Tokyo walk").replace(" ","+"))}" target="_blank" rel="noopener">Walking videos on YouTube</a><a href="https://www.google.com/maps/search/?api=1&amp;query={e(w["en"])}+City+Tokyo" target="_blank" rel="noopener">Map of {e(w["en"])}</a></div>
 <h2>Rent</h2>
 <p>Average rent covers all rental homes in {M['rent_year']}, including older and public housing. New listings are usually higher.</p>
-{ad}
 <h2>Wards with similar or lower rent</h2>
 <div class="links">{links}</div>
 <p style="margin-top:20px"><a class="btn" href="../index.html#compare">Compare all 23 wards</a></p>

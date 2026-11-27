@@ -20,3 +20,9 @@ Owner: yukimarusuke. Site: https://yukimarusuke.github.io/livecheck-tokyo/ (GitH
 2. Check data freshness against official sources (new population release each month/Jan 1; crime stats yearly ~May; rates every April; housing survey every 5 years).
 3. Pick 1–3 items from `BACKLOG.md` (or new issues you find), implement, test, push.
 4. Update `BACKLOG.md` and append a dated line to `CHANGELOG.md`.
+
+## Affiliate links (A8.net, クロスワンルーム)
+- All links live in data/affiliates.json; `_rules` explains placement. Never hard-code ad HTML in templates.
+- One PR card per ward page, right after the calculator. Area-specific links go in `by_ward` (only the ward the area belongs to). Keep the "PR" label, "Sponsored link…" note and rel="sponsored nofollow"; keep each A8 1x1 pixel.
+- Only state what the A8 link text or the provider page says (prices, ¥0 fees); add "according to the provider".
+- When the owner shares A8 click/conversion numbers, keep the better link in each group and disable the weaker one.

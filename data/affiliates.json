@@ -72,5 +72,16 @@
   "body": "XROSS ONE ROOM (クロスワンルーム) rents furnished rooms in Tokyo with ¥0 deposit and ¥0 key money, from the ¥60,000s a month, according to the provider. The site is in Japanese; conditions apply.",
   "cta": "Check rooms (Japanese site)",
   "pixel": "https://www12.a8.net/0.gif?a8mat=4BGVY2+CF4K36+4EZ2+BZGEQ"
+ },
+ "_rules": {
+  "how": "Each ward page shows one PR card right after the take-home calculator. by_ward (area-specific links) wins. Otherwise wards above the 23-ward average rent get a 'high_rent' link (cheap furnished rooms), others a 'low_rent' link (¥0 deposit/key money). Links in a group rotate across wards in rent order so each gets a similar mix; compare clicks in the A8 report and drop the weaker one.",
+  "high_rent": [
+   "furnished_rooms_cheap",
+   "furnished_rooms_cheap_b"
+  ],
+  "low_rent": [
+   "furnished_rooms",
+   "furnished_rooms_b"
+  ]
  }
 }
