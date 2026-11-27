@@ -1,0 +1,38 @@
+{
+ "meta": {
+  "population_asof": "2026-01-01",
+  "population_source": "Tokyo Metropolitan Government, Resident Basic Register (Jan 1, 2026)",
+  "crime_year": 2025,
+  "crime_source": "Tokyo Metropolitan Police Department, reported penal-code offences by municipality (2025)",
+  "rent_year": 2023,
+  "rent_source": "Statistics Bureau of Japan, 2023 Housing and Land Survey, Table 112-2-2 (average monthly rent, all rental homes, incl. zero-rent)",
+  "tokyo_crime_total_2025": 99349,
+  "tokyo_population": 14077552,
+  "wards23_rent_avg": 93561
+ },
+ "wards": [
+  {"slug":"chiyoda","en":"Chiyoda","ja":"千代田区","pop":69139,"foreign":4344,"crime":2965,"rent":145377},
+  {"slug":"chuo","en":"Chuo","ja":"中央区","pop":191015,"foreign":13594,"crime":2147,"rent":141610},
+  {"slug":"minato","en":"Minato","ja":"港区","pop":269877,"foreign":23901,"crime":3544,"rent":192620},
+  {"slug":"shinjuku","en":"Shinjuku","ja":"新宿区","pop":355125,"foreign":51357,"crime":6977,"rent":109885},
+  {"slug":"bunkyo","en":"Bunkyo","ja":"文京区","pop":236981,"foreign":17094,"crime":1329,"rent":110889},
+  {"slug":"taito","en":"Taito","ja":"台東区","pop":217512,"foreign":21346,"crime":2793,"rent":107854},
+  {"slug":"sumida","en":"Sumida","ja":"墨田区","pop":288833,"foreign":17806,"crime":1992,"rent":90986},
+  {"slug":"koto","en":"Koto","ja":"江東区","pop":543193,"foreign":41387,"crime":3456,"rent":86650},
+  {"slug":"shinagawa","en":"Shinagawa","ja":"品川区","pop":415644,"foreign":17988,"crime":2225,"rent":100905},
+  {"slug":"meguro","en":"Meguro","ja":"目黒区","pop":282607,"foreign":12260,"crime":1380,"rent":128621},
+  {"slug":"ota","en":"Ota","ja":"大田区","pop":745048,"foreign":34516,"crime":4121,"rent":83328},
+  {"slug":"setagaya","en":"Setagaya","ja":"世田谷区","pop":928666,"foreign":30772,"crime":4599,"rent":99033},
+  {"slug":"shibuya","en":"Shibuya","ja":"渋谷区","pop":230880,"foreign":13280,"crime":4272,"rent":127670},
+  {"slug":"nakano","en":"Nakano","ja":"中野区","pop":343794,"foreign":27145,"crime":2135,"rent":86089},
+  {"slug":"suginami","en":"Suginami","ja":"杉並区","pop":582636,"foreign":25275,"crime":2547,"rent":87186},
+  {"slug":"toshima","en":"Toshima","ja":"豊島区","pop":296129,"foreign":38584,"crime":4021,"rent":89569},
+  {"slug":"kita","en":"Kita","ja":"北区","pop":367432,"foreign":35296,"crime":2442,"rent":78409},
+  {"slug":"arakawa","en":"Arakawa","ja":"荒川区","pop":224784,"foreign":25576,"crime":1451,"rent":84623},
+  {"slug":"itabashi","en":"Itabashi","ja":"板橋区","pop":583528,"foreign":41160,"crime":3492,"rent":74040},
+  {"slug":"nerima","en":"Nerima","ja":"練馬区","pop":750559,"foreign":29662,"crime":3672,"rent":84016},
+  {"slug":"adachi","en":"Adachi","ja":"足立区","pop":703369,"foreign":48290,"crime":4617,"rent":65906},
+  {"slug":"katsushika","en":"Katsushika","ja":"葛飾区","pop":472558,"foreign":32541,"crime":3309,"rent":68015},
+  {"slug":"edogawa","en":"Edogawa","ja":"江戸川区","pop":697414,"foreign":52771,"crime":4375,"rent":75633}
+ ]
+}

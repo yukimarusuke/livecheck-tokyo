@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yukimarusuke.github.io/livecheck-tokyo/sitemap.xml

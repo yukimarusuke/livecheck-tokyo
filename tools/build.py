@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Static site generator for LiveCheck Tokyo. Run: python3 tools/build.py"""
+import json, os, html, datetime
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D=json.load(open(os.path.join(ROOT,'data/wards.json')))
+M=D['meta']; W=D['wards']; OUT=os.path.join(ROOT,'docs')
+BASE='https://yukimarusuke.github.io/livecheck-tokyo'
+TODAY=datetime.date.today().isoformat()
+tokyo_rate=M['tokyo_crime_total_2025']/M['tokyo_population']*1000
+for w in W:
+    w['fp']=w['foreign']/w['pop']*100; w['cr']=w['crime']/w['pop']*1000
+def yen(n): return '¥{:,}'.format(int(round(n)))
+def e(s): return html.escape(str(s))
+HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
+<link rel="stylesheet" href="{rel}assets/style.css"></head><body>
+<header class="top"><div class="wrap"><a class="logo" href="{rel}index.html">LiveCheck<span>.tokyo</span></a><nav><a href="{rel}index.html#compare">Compare</a><a href="{rel}about.html">About</a></nav></div></header>'''
+def foot(rel): return f'''<footer><div class="wrap">
+<p>Data: {e(M['population_source'])}; {e(M['crime_source'])}; {e(M['rent_source'])}. Pay calculation uses FY2026 rates from the Japan Health Insurance Association (Tokyo), MHLW and the National Tax Agency.</p>
+<p>All figures are estimates for guidance only, not tax or legal advice. <a href="{rel}about.html">Method, sources and privacy</a>. Updated {TODAY}.</p></div></footer>
+<script src="{rel}assets/calc.js"></script><script src="{rel}assets/app.js"></script></body></html>'''
+CALC='''<section class="calc" id="calc" data-rent="{rent}">
+<div class="kicker" style="color:#2F4BD6">TAKE-HOME PAY CALCULATOR</div>
+<h2 style="margin:4px 0 0">What you really keep{where}</h2>
+<label for="sal">Monthly salary (yen, before tax)</label>
+<input id="sal" inputmode="numeric" value="250,000" autocomplete="off">
+<div class="seg" role="group" aria-label="Year in Japan"><button id="b1" class="on" type="button">Year 1</button><button id="b2" type="button">Year 2+</button></div>
+<div class="keep"><span style="font-weight:600">You keep</span><b id="keep">¥0</b></div>
+<div class="row"><span>Health insurance</span><b id="hi"></b></div>
+<div class="row"><span>Pension</span><b id="pe"></b></div>
+<div class="row"><span>Employment insurance</span><b id="em"></b></div>
+<div class="row"><span>Income tax</span><b id="it"></b></div>
+<div class="row"><span>Resident tax</span><b id="rt"></b></div>
+{afterrent}
+<div class="warn" id="y2note" hidden><b>Year-2 shock:</b> resident tax starts in your second year in Japan, based on last year's income. Your take-home drops even if your salary stays the same.</div>
+<p class="note">FY2026 rates. Company employee in Tokyo (Kyokai Kenpo), under 40, no dependents, no bonus. Resident tax assumes the same salary last year. Take-home is the same in all 23 wards; rent is what changes.</p>
+</section>'''
+def write(path,s):
+    p=os.path.join(OUT,path); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s)
+# index
+rows=''.join(f'<tr data-rent="{w["rent"]}"><td><a href="ward/{w["slug"]}.html">{e(w["en"])}</a> <span style="color:#3D4454;font-size:13px">{e(w["ja"])}</span></td><td data-v="{w["rent"]}">{yen(w["rent"])}</td><td class="left" data-v="0">–</td><td data-v="{w["cr"]:.2f}">{w["cr"]:.1f}</td><td data-v="{w["fp"]:.2f}">{w["fp"]:.1f}%</td><td data-v="{w["pop"]}">{w["pop"]:,}</td></tr>' for w in W)
+idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all 23 wards',desc='Compare Tokyo\'s 23 wards for foreign residents: real take-home pay after tax and insurance, money left after rent, safety and foreign population. Official data.',canon=BASE+'/',rel='')+f'''
+<section class="hero"><div class="wrap"><div class="kicker">FOR PEOPLE MOVING TO TOKYO</div><h1>Where in Tokyo can you afford to live?</h1><p>See your real take-home pay after tax and insurance, then how much is left after rent in each of the 23 wards. Built on official Japanese data.</p></div></section>
+<main class="wrap">
+{CALC.format(rent='',where='',afterrent='')}
+<h2 id="compare">Compare the 23 wards</h2>
+<p class="note" style="margin-top:0">Tap a column to sort. "Left after rent" uses your salary above and the ward's average rent.</p>
+<div class="tbl"><table id="wt"><thead><tr><th><button type="button" data-k="0">Ward</button></th><th><button type="button" data-k="1">Avg rent</button></th><th><button type="button" data-k="2">Left after rent</button></th><th><button type="button" data-k="3">Crimes /1,000</button></th><th><button type="button" data-k="4">Foreign residents</button></th><th><button type="button" data-k="5">Population</button></th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="note">Rent: average for all rental homes in {M['rent_year']} (includes public housing, so it is lower than new listings). Crimes: reported offences in {M['crime_year']} per 1,000 residents; business and tourist areas with few residents (Chiyoda, Shibuya, Chuo) look higher because crimes against workers and visitors are counted too. Tokyo average: {tokyo_rate:.1f}.</p>
+</main>'''+foot('')
+write('index.html',idx)
+# ward pages
+for w in W:
+    sim=sorted([x for x in W if x is not w],key=lambda x:abs(x['rent']-w['rent']))[:3]
+    cheaper=sorted([x for x in W if x['rent']<w['rent']],key=lambda x:-x['rent'])[:2]
+    links=''.join(f'<a href="{x["slug"]}.html">{e(x["en"])} · {yen(x["rent"])}</a>' for x in sim+[c for c in cheaper if c not in sim])
+    diff=w['rent']-M['wards23_rent_avg']
+    rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
+    after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
+    pg=HEAD.format(title=f'Living in {w["en"]}, Tokyo – take-home pay, rent and safety',desc=f'{w["en"]} ward ({w["ja"]}): average rent {yen(w["rent"])}, {w["fp"]:.1f}% foreign residents, {w["cr"]:.1f} crimes per 1,000 people. Calculate your take-home pay and what is left after rent.',canon=f'{BASE}/ward/{w["slug"]}.html',rel='../')+f'''
+<section class="hero"><div class="wrap"><div class="kicker">TOKYO · {e(w["ja"])}</div><h1>{e(w["en"])} City</h1><p>One of Tokyo's 23 special wards. Population {w["pop"]:,}, of which {w["foreign"]:,} are foreign residents.</p></div></section>
+<main class="wrap">
+<div class="grid">
+<div class="card"><div class="l">Average rent</div><div class="v">{yen(w["rent"])}</div><div class="s">per month · {rentline}</div></div>
+<div class="card"><div class="l">Safety</div><div class="v">{w["cr"]:.1f}</div><div class="s">crimes per 1,000 people (Tokyo {tokyo_rate:.1f})</div></div>
+<div class="card"><div class="l">Foreign residents</div><div class="v">{w["fp"]:.1f}%</div><div class="s">{w["foreign"]:,} people</div></div>
+<div class="card"><div class="l">Population</div><div class="v">{w["pop"]:,}</div><div class="s">as of Jan 1, 2026</div></div>
+</div>
+{CALC.format(rent=w["rent"],where=" in "+e(w["en"]),afterrent=after)}
+<h2>About these numbers</h2>
+<p>{w["crime"]:,} crimes were reported in {e(w["en"])} in {M['crime_year']}. Counts include crimes against people who work in or visit the ward, so areas with many offices, stations or tourists score higher than their residential streets.</p>
+<p>Average rent covers all rental homes in {M['rent_year']}, including older and public housing. New listings are usually higher.</p>
+<h2>Wards with similar or lower rent</h2>
+<div class="links">{links}</div>
+<p style="margin-top:20px"><a class="btn" href="../index.html#compare">Compare all 23 wards</a></p>
+</main>'''+foot('../')
+    write(f'ward/{w["slug"]}.html',pg)
+# about
+ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',desc='How LiveCheck Tokyo calculates take-home pay and where the data comes from.',canon=BASE+'/about.html',rel='')+f'''
+<main class="wrap" style="padding-top:20px"><h1>About LiveCheck Tokyo</h1>
+<p>LiveCheck Tokyo helps people moving to Tokyo, especially from abroad, see what life in each ward really costs.</p>
+<h2>How take-home pay is calculated</h2>
+<p>For a company employee in Tokyo covered by the Japan Health Insurance Association (Kyokai Kenpo), under 40, with no dependents and no bonus: health insurance 9.85% plus the child and child-raising support levy 0.23% (FY2026, split with the employer), employees' pension 18.3% (split), employment insurance 0.5% (worker share, FY2026), income tax by the National Tax Agency's 2026 computer-calculation method, and resident tax (special ward and Tokyo standard rates) from the second year, based on last year's salary. Standard monthly remuneration grades are applied. Results are estimates and may differ from your payslip by small amounts.</p>
+<h2>Sources</h2><ul>
+<li>{e(M['population_source'])}</li><li>{e(M['crime_source'])}</li><li>{e(M['rent_source'])}</li>
+<li>Japan Health Insurance Association, FY2026 premium rates (Tokyo)</li><li>Ministry of Health, Labour and Welfare, FY2026 employment insurance rates</li><li>National Tax Agency, 2026 withholding tax computer-calculation method</li></ul>
+<h2>Privacy</h2><p>This site uses no cookies, no tracking and no accounts. Salary numbers you type stay in your browser.</p>
+<h2>Disclaimer</h2><p>Information is provided for general guidance only and is not tax, legal or financial advice. Check with your employer, city office or a professional for your own case.</p>
+</main>'''+foot('')
+write('about.html',ab)
+urls=[BASE+'/',BASE+'/about.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>' for u in urls)+'</urlset>\n')
+write('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
+write('.nojekyll','')
+print('built',len(urls),'pages')
