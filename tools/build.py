@@ -7,6 +7,9 @@ M=D['meta']; W=D['wards']; OUT=os.path.join(ROOT,'docs')
 BASE='https://yukimarusuke.github.io/livecheck-tokyo'
 TODAY=datetime.date.today().isoformat()
 tokyo_rate=M['tokyo_crime_total_2025']/M['tokyo_population']*1000
+CATS=[('violent','Serious violent crime','murder, robbery, arson, sexual assault'),('assault','Assault and threats','assault, injury, threats, extortion'),('burglary','Break-ins','homes, shops, offices'),('theft','Other theft','bicycles, shoplifting, pickpocketing'),('other','Other','fraud, keeping lost property, etc.')]
+POP23=sum(x['pop'] for x in W)
+AVG={k:sum(x['crime_breakdown'][k] for x in W)/POP23*1000 for k,_,_ in CATS}
 for w in W:
     w['fp']=w['foreign']/w['pop']*100; w['cr']=w['crime']/w['pop']*1000
 def yen(n): return '¥{:,}'.format(int(round(n)))
@@ -16,10 +19,10 @@ HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
 <link rel="stylesheet" href="{rel}assets/style.css"></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="{rel}index.html">LiveCheck<span>.tokyo</span></a><nav><a href="{rel}index.html#compare">Compare</a><a href="{rel}about.html">About</a></nav></div></header>'''
-def foot(rel): return f'''<footer><div class="wrap">
+def foot(rel,extra=''): return f'''<footer><div class="wrap">
 <p>Data: {e(M['population_source'])}; {e(M['crime_source'])}; {e(M['rent_source'])}. Pay calculation uses FY2026 rates from the Japan Health Insurance Association (Tokyo), MHLW and the National Tax Agency.</p>
 <p>All figures are estimates for guidance only, not tax or legal advice. <a href="{rel}about.html">Method, sources and privacy</a>. Updated {TODAY}.</p></div></footer>
-<script src="{rel}assets/calc.js"></script><script src="{rel}assets/app.js"></script></body></html>'''
+<script src="{rel}assets/calc.js"></script><script src="{rel}assets/app.js"></script>{extra}</body></html>'''
 CALC='''<section class="calc" id="calc" data-rent="{rent}">
 <div class="kicker" style="color:#2F4BD6">TAKE-HOME PAY CALCULATOR</div>
 <h2 style="margin:4px 0 0">What you really keep{where}</h2>
@@ -55,11 +58,16 @@ for w in W:
     sim=sorted([x for x in W if x is not w],key=lambda x:abs(x['rent']-w['rent']))[:3]
     cheaper=sorted([x for x in W if x['rent']<w['rent']],key=lambda x:-x['rent'])[:2]
     links=''.join(f'<a href="{x["slug"]}.html">{e(x["en"])} · {yen(x["rent"])}</a>' for x in sim+[c for c in cheaper if c not in sim])
+    cb=w['crime_breakdown']; mx=max(max(cb[k]/w['pop']*1000,AVG[k]) for k,_,_ in CATS)
+    bars=''.join(f'<div class="bar"><div class="t"><span><b>{lab}</b> <span style="color:#3D4454;font-size:13px">{sub}</span></span><b>{cb[k]/w["pop"]*1000:.2f}</b></div><div class="g"><i style="width:{cb[k]/w["pop"]*1000/mx*100:.1f}%"></i><u style="left:{AVG[k]/mx*100:.1f}%"></u></div></div>' for k,lab,sub in CATS)
+    sightcards=''.join(f'<div class="sight" data-wiki="{e(t)}" hidden><div class="si"><img alt="" loading="lazy"></div><div class="sb"><div class="st"></div><div class="sx"></div><div class="sc"></div><a class="sl" href="#" target="_blank" rel="noopener" style="font-size:14px;font-weight:700">Read more</a></div></div>' for t in w['sights'])
+    q=w['en'].replace(' ','+')
+    food=''.join(f'<a href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener">{f}</a>' for f in ['Ramen','Sushi','Izakaya','Halal food','Vegetarian','Vietnamese food','Supermarket'])
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
     after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
     pg=HEAD.format(title=f'Living in {w["en"]}, Tokyo – take-home pay, rent and safety',desc=f'{w["en"]} ward ({w["ja"]}): average rent {yen(w["rent"])}, {w["fp"]:.1f}% foreign residents, {w["cr"]:.1f} crimes per 1,000 people. Calculate your take-home pay and what is left after rent.',canon=f'{BASE}/ward/{w["slug"]}.html',rel='../')+f'''
-<section class="hero"><div class="wrap"><div class="kicker">TOKYO · {e(w["ja"])}</div><h1>{e(w["en"])} City</h1><p>One of Tokyo's 23 special wards. Population {w["pop"]:,}, of which {w["foreign"]:,} are foreign residents.</p></div></section>
+<section class="hero photo" id="heroimg"><div class="shade"><div class="wrap"><div class="kicker">TOKYO · {e(w["ja"])}</div><h1>{e(w["en"])} City</h1><p>One of Tokyo's 23 special wards. Population {w["pop"]:,}, of which {w["foreign"]:,} are foreign residents.</p><div class="hcredit" id="herocredit"></div></div></div></section>
 <main class="wrap">
 <div class="grid">
 <div class="card"><div class="l">Average rent</div><div class="v">{yen(w["rent"])}</div><div class="s">per month · {rentline}</div></div>
@@ -68,13 +76,23 @@ for w in W:
 <div class="card"><div class="l">Population</div><div class="v">{w["pop"]:,}</div><div class="s">as of Jan 1, 2026</div></div>
 </div>
 {CALC.format(rent=w["rent"],where=" in "+e(w["en"]),afterrent=after)}
-<h2>About these numbers</h2>
-<p>{w["crime"]:,} crimes were reported in {e(w["en"])} in {M['crime_year']}. Counts include crimes against people who work in or visit the ward, so areas with many offices, stations or tourists score higher than their residential streets.</p>
+<h2>Safety in detail</h2>
+<div class="bars">{bars}
+<p class="note">Reported offences per 1,000 residents in {M['crime_year']}. The black line is the 23-ward average. {w["crime"]:,} crimes in total. Counts include crimes against people who work in or visit the ward, so areas with many offices, stations or tourists score higher than their residential streets.</p></div>
+<h2>Things to see</h2>
+<div class="sights">{sightcards}</div>
+<p class="note">Descriptions and photos from Wikipedia and Wikimedia Commons, with each photographer credited.</p>
+<h2>Food nearby</h2>
+<p style="margin:0">Open Google Maps for places in {e(w["en"])}:</p>
+<div class="chips">{food}</div>
+<h2>See the streets</h2>
+<div class="chips"><a href="https://www.youtube.com/results?search_query={e((w["en"]+" Tokyo walk").replace(" ","+"))}" target="_blank" rel="noopener">Walking videos on YouTube</a><a href="https://www.google.com/maps/search/?api=1&amp;query={e(w["en"])}+City+Tokyo" target="_blank" rel="noopener">Map of {e(w["en"])}</a></div>
+<h2>Rent</h2>
 <p>Average rent covers all rental homes in {M['rent_year']}, including older and public housing. New listings are usually higher.</p>
 <h2>Wards with similar or lower rent</h2>
 <div class="links">{links}</div>
 <p style="margin-top:20px"><a class="btn" href="../index.html#compare">Compare all 23 wards</a></p>
-</main>'''+foot('../')
+</main>'''+foot('../','<script src="../assets/wiki.js"></script>')
     write(f'ward/{w["slug"]}.html',pg)
 # about
 ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',desc='How LiveCheck Tokyo calculates take-home pay and where the data comes from.',canon=BASE+'/about.html',rel='')+f'''
@@ -85,7 +103,7 @@ ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',des
 <h2>Sources</h2><ul>
 <li>{e(M['population_source'])}</li><li>{e(M['crime_source'])}</li><li>{e(M['rent_source'])}</li>
 <li>Japan Health Insurance Association, FY2026 premium rates (Tokyo)</li><li>Ministry of Health, Labour and Welfare, FY2026 employment insurance rates</li><li>National Tax Agency, 2026 withholding tax computer-calculation method</li></ul>
-<h2>Privacy</h2><p>This site uses no cookies, no tracking and no accounts. Salary numbers you type stay in your browser.</p>
+<h2>Privacy</h2><p>This site uses no cookies, no tracking and no accounts. Salary numbers you type stay in your browser. Ward pages load photos and short descriptions directly from Wikipedia and Wikimedia Commons, and food and video buttons open Google Maps and YouTube; those services see your visit under their own privacy policies.</p>
 <h2>Disclaimer</h2><p>Information is provided for general guidance only and is not tax, legal or financial advice. Check with your employer, city office or a professional for your own case.</p>
 </main>'''+foot('')
 write('about.html',ab)

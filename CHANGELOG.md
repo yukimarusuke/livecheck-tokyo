@@ -1,1 +1,2 @@
 - 2026-11-28: Launched 23-ward site (take-home calculator, rent, safety, foreign residents).
+- 2026-11-28: Added photos and sights (Wikipedia/Commons), safety breakdown by crime type, food and video links on every ward page.
