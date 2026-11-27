@@ -24,6 +24,7 @@ for w in W:
 def yen(n): return '¥{:,}'.format(int(round(n)))
 def e(s): return html.escape(str(s))
 HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-site-verification" content="EGa3n8NXKTt0AHpIV3Uw2oHDX2GeTnCiovAr9zbWNuE">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
 <link rel="stylesheet" href="{rel}assets/style.css"></head><body>
