@@ -6,7 +6,10 @@ D=json.load(open(os.path.join(ROOT,'data/wards.json')))
 M=D['meta']; W=D['wards']
 import urllib.parse
 P=json.load(open(os.path.join(ROOT,'data/photos.json')))
-def img(f,w=1280): return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+urllib.parse.quote(f.replace(' ','_'))+'?width='+str(w)
+import hashlib
+def img(f,w=1280):
+    n=f.replace(' ','_'); h=hashlib.md5(n.encode('utf-8')).hexdigest(); q=urllib.parse.quote(n)
+    return f'https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{q}/{w}px-{q}'
 def page(f): return 'https://commons.wikimedia.org/wiki/File:'+urllib.parse.quote(f.replace(' ','_'))
 def credit(p): return 'Photo: '+(e(p['author'])+', ' if p['author'] else '')+(e(p['license'])+', ' if p['license'] else '')+'<a href="'+page(p['file'])+'" target="_blank" rel="noopener">Wikimedia Commons</a>'
 OUT=os.path.join(ROOT,'docs')
@@ -69,7 +72,7 @@ for w in W:
     ph=P[w['slug']]
     def card(t,first):
         mq=urllib.parse.quote_plus(t+' Tokyo')
-        pic=f'<div class="si"><img src="{img(ph["file"],800)}" alt="{e(ph["caption"])}" loading="lazy"></div>' if first else ''
+        pic=f'<div class="si"><img src="{img(ph["file"],960)}" alt="{e(ph["caption"])}" loading="lazy"></div>' if first else ''
         cap=f'<div class="sx">{e(ph["caption"])}</div><div class="sc">{credit(ph)}</div>' if first else ''
         return f'<div class="sight">{pic}<div class="sb"><div class="st">{e(t)}</div>{cap}<a href="https://www.google.com/maps/search/?api=1&amp;query={mq}" target="_blank" rel="noopener" style="font-size:14px;font-weight:700">Open in Google Maps</a></div></div>'
     sightcards=''.join(card(t,i==0) for i,t in enumerate(w['sights']))
