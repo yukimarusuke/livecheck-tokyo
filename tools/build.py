@@ -91,7 +91,7 @@ for w in W:
         return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],640)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span><span class="fg">See places in {e(w["en"])} →</span></a>'
     food=''.join(fcard(f) for f in FP)
     foodcredit='Food photos: '+'; '.join(f'{e(k)} – '+credit(v).replace('Photo: ','') for k,v in FP.items())
-    a=(AF['furnished_rooms_cheap_b'] if W.index(w)%2 else AF['furnished_rooms_cheap']) if w['rent']>M['wards23_rent_avg'] and AF.get('furnished_rooms_cheap',{}).get('enabled') else AF['furnished_rooms']
+    a=(AF['furnished_rooms_cheap_b'] if W.index(w)%2 else AF['furnished_rooms_cheap']) if w['rent']>M['wards23_rent_avg'] and AF.get('furnished_rooms_cheap',{}).get('enabled') else (AF['furnished_rooms_b'] if W.index(w)%2 and AF.get('furnished_rooms_b',{}).get('enabled') else AF['furnished_rooms'])
     a=AF.get('by_ward',{}).get(w['slug']) or a
     ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p><a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
     diff=w['rent']-M['wards23_rent_avg']
