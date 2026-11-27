@@ -95,7 +95,7 @@ for w in W:
     q=w['en'].replace(' ','+')
     def fcard(f):
         p=FP[f]
-        return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],960)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span><span class="fg">See places in {e(w["en"])} →</span></a>'
+        return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],960)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span>'+(f'<span class="fs">📍 {e(p["shop"])}</span><span class="fx">{e(p["shopnote"])}</span>' if p.get("shop") else '')+f'<span class="fg">See places in {e(w["en"])} →</span></a>'
     food=''.join(fcard(f) for f in FP)
     foodcredit='Food photos: '+'; '.join(f'{e(k)} – '+credit(v).replace('Photo: ','') for k,v in FP.items())
     a=pick_ad(w)
@@ -122,7 +122,7 @@ for w in W:
 <div class="sights">{sightcards}</div>
 <p class="note">Photos from Wikimedia Commons under free licences, credited to each photographer.</p>
 <h2>Food nearby</h2>
-<p style="margin:0">Tap a dish to see real places, photos and reviews in {e(w["en"])} on Google Maps.</p>
+<p style="margin:0">Famous Tokyo spots for each dish, and a tap away: real places, photos and reviews in {e(w["en"])} on Google Maps.</p>
 <div class="foods">{food}</div>
 <p class="note">{foodcredit}</p>
 <h2>See the streets</h2>

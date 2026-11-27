@@ -1,44 +1,58 @@
 {
  "Ramen": {
-  "file": "Shoyu Ramen（Tokyo Ramen） - 01.jpg",
-  "author": "Quercus acuta",
+  "file": "Shoyu Ramen @ Japanese Soba Noodles Tsuta @ Sugamo (12932004125).jpg",
+  "author": "Guilhem Vellut",
   "license": "",
-  "caption": "Tokyo-style soy ramen"
+  "caption": "Shoyu ramen at Tsuta",
+  "shop": "Tsuta",
+  "shopnote": "First ramen shop to earn a Michelin star. Photo taken at its old Sugamo shop; it has since moved."
  },
  "Sushi": {
-  "file": "Nigiri Sushi (26478732232).jpg",
-  "author": "Tim Reckmann",
-  "license": "CC BY 2.0",
-  "caption": "Nigiri sushi"
+  "file": "Nigiri (8162062266).jpg",
+  "author": "",
+  "license": "",
+  "caption": "Nigiri at Sukiyabashi Jiro",
+  "shop": "Sukiyabashi Jiro",
+  "shopnote": "The sushi counter from the film Jiro Dreams of Sushi. Reservations are very hard to get."
  },
  "Izakaya": {
-  "file": "Typical yakitori 001.jpg",
-  "author": "Ocdp",
+  "file": "2024-10-20 Omoide-Yokochō, Shinjuku.jpg",
+  "author": "Alexkom000",
   "license": "",
-  "caption": "Yakitori, an izakaya classic"
+  "caption": "Omoide Yokochō, Shinjuku",
+  "shop": "Omoide Yokochō",
+  "shopnote": "Tiny yakitori bars packed into an alley by Shinjuku Station."
  },
  "Halal food": {
   "file": "Kyet Shar Soon biryani.jpg",
   "author": "onourownpath.com",
   "license": "CC BY-SA 2.0",
-  "caption": "Biryani"
+  "caption": "Biryani",
+  "shop": "",
+  "shopnote": ""
  },
  "Vegetarian": {
   "file": "Japanese temple vegetarian dinner.jpg",
   "author": "Chris 73",
   "license": "",
-  "caption": "Shōjin ryōri, Buddhist vegetarian food"
+  "caption": "Shōjin ryōri, Buddhist vegetarian food",
+  "shop": "",
+  "shopnote": ""
  },
  "Vietnamese food": {
   "file": "Pho, popular Vietnamese noodle soup.jpg",
   "author": "Tayzar44",
   "license": "",
-  "caption": "Phở"
+  "caption": "Phở",
+  "shop": "",
+  "shopnote": ""
  },
  "Supermarket": {
   "file": "Interior of Supermarket in Japan 01.jpg",
   "author": "Corpse Reviver",
   "license": "GFDL",
-  "caption": "A Japanese supermarket"
+  "caption": "A Japanese supermarket",
+  "shop": "",
+  "shopnote": ""
  }
 }
