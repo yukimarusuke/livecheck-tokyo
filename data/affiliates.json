@@ -1,0 +1,47 @@
+{
+ "furnished_rooms": {
+  "enabled": true,
+  "url": "https://px.a8.net/svt/ejp?a8mat=4BGVY2+CF4K36+4EZ2+BZO4I",
+  "note": "A8.net link for クロスワンルーム. Keep the 1x1 pixel; A8 uses it to count impressions.",
+  "title": "Rooms with no deposit, key money or agency fee",
+  "body": "XROSS ONE ROOM (クロスワンルーム) rents rooms in Tokyo with ¥0 deposit, ¥0 key money and ¥0 agency fee, according to the provider. A big saving on the usual move-in costs of 4–6 months' rent. The site is in Japanese; conditions apply.",
+  "cta": "Check rooms (Japanese site)",
+  "pixel": "https://www11.a8.net/0.gif?a8mat=4BGVY2+CF4K36+4EZ2+BZO4I"
+ },
+ "furnished_rooms_banner": {
+  "enabled": true,
+  "url": "https://px.a8.net/svt/ejp?a8mat=4BGVY2+CF4K36+4EZ2+BYLJL",
+  "img": "https://www20.a8.net/svt/bgt?aid=261128378751&wid=001&eno=01&mid=s00000020603002009000&mc=1",
+  "pixel": "https://www16.a8.net/0.gif?a8mat=4BGVY2+CF4K36+4EZ2+BYLJL",
+  "w": 234,
+  "h": 60,
+  "note": "A8.net 234x60 banner for クロスワンルーム; shown on the home page."
+ },
+ "furnished_rooms_cheap": {
+  "enabled": true,
+  "url": "https://px.a8.net/svt/ejp?a8mat=4BGVY2+CF4K36+4EZ2+BX3J6",
+  "pixel": "https://www10.a8.net/0.gif?a8mat=4BGVY2+CF4K36+4EZ2+BX3J6",
+  "note": "A8.net text link (家具家電付き3.8万円〜). Shown on wards whose average rent is above the 23-ward average.",
+  "title": "Furnished rooms from ¥38,000 a month",
+  "body": "XROSS ONE ROOM (クロスワンルーム) offers rooms with furniture and appliances from ¥38,000 a month, according to the provider. Handy if this ward's average rent is more than you want to pay. The site is in Japanese; conditions apply.",
+  "cta": "Check rooms (Japanese site)"
+ },
+ "furnished_rooms_cheap_b": {
+  "enabled": true,
+  "url": "https://px.a8.net/svt/ejp?a8mat=4BGVY2+CF4K36+4EZ2+BWVTE",
+  "pixel": "https://www14.a8.net/0.gif?a8mat=4BGVY2+CF4K36+4EZ2+BWVTE",
+  "note": "A8.net text link (東京・家具家電付き・3.8万円〜). Same ad as furnished_rooms_cheap; the two links alternate across wards so A8 reports can compare them.",
+  "title": "Furnished rooms from ¥38,000 a month",
+  "body": "XROSS ONE ROOM (クロスワンルーム) offers rooms with furniture and appliances from ¥38,000 a month, according to the provider. Handy if this ward's average rent is more than you want to pay. The site is in Japanese; conditions apply.",
+  "cta": "Check rooms (Japanese site)"
+ },
+ "furnished_rooms_banner_wide": {
+  "enabled": true,
+  "url": "https://px.a8.net/svt/ejp?a8mat=4BGVY2+CF4K36+4EZ2+BXQOH",
+  "img": "https://www20.a8.net/svt/bgt?aid=261128378751&wid=001&eno=01&mid=s00000020603002005000&mc=1",
+  "pixel": "https://www12.a8.net/0.gif?a8mat=4BGVY2+CF4K36+4EZ2+BXQOH",
+  "w": 468,
+  "h": 60,
+  "note": "A8.net 468x60 banner; shown on the About page."
+ }
+}

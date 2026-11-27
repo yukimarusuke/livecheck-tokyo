@@ -18,3 +18,5 @@
 - Google AdSense / affiliate programs (rental, SIM, money transfer)
 - Custom domain (about ¥1,500–3,000/year)
 - Google Search Console registration (submit sitemap)
+- Named restaurants with ratings: needs Google Places API (billing account) or manual curation; awaiting owner decision.
+- Check A8 report monthly: compare BX3J6 vs BWVTE clicks; move the better one to all above-average wards.

@@ -1,0 +1,44 @@
+{
+ "Ramen": {
+  "file": "Shoyu Ramen（Tokyo Ramen） - 01.jpg",
+  "author": "Quercus acuta",
+  "license": "",
+  "caption": "Tokyo-style soy ramen"
+ },
+ "Sushi": {
+  "file": "Nigiri Sushi (26478732232).jpg",
+  "author": "Tim Reckmann",
+  "license": "CC BY 2.0",
+  "caption": "Nigiri sushi"
+ },
+ "Izakaya": {
+  "file": "Typical yakitori 001.jpg",
+  "author": "Ocdp",
+  "license": "",
+  "caption": "Yakitori, an izakaya classic"
+ },
+ "Halal food": {
+  "file": "Kyet Shar Soon biryani.jpg",
+  "author": "onourownpath.com",
+  "license": "CC BY-SA 2.0",
+  "caption": "Biryani"
+ },
+ "Vegetarian": {
+  "file": "Japanese temple vegetarian dinner.jpg",
+  "author": "Chris 73",
+  "license": "",
+  "caption": "Shōjin ryōri, Buddhist vegetarian food"
+ },
+ "Vietnamese food": {
+  "file": "Pho, popular Vietnamese noodle soup.jpg",
+  "author": "Tayzar44",
+  "license": "",
+  "caption": "Phở"
+ },
+ "Supermarket": {
+  "file": "Interior of Supermarket in Japan 01.jpg",
+  "author": "Corpse Reviver",
+  "license": "GFDL",
+  "caption": "A Japanese supermarket"
+ }
+}

@@ -6,6 +6,9 @@ D=json.load(open(os.path.join(ROOT,'data/wards.json')))
 M=D['meta']; W=D['wards']
 import urllib.parse
 P=json.load(open(os.path.join(ROOT,'data/photos.json')))
+SP=json.load(open(os.path.join(ROOT,'data/sight_photos.json')))
+FP=json.load(open(os.path.join(ROOT,'data/food_photos.json')))
+AF=json.load(open(os.path.join(ROOT,'data/affiliates.json')))
 import hashlib
 def img(f,w=1280):
     n=f.replace(' ','_'); h=hashlib.md5(n.encode('utf-8')).hexdigest(); q=urllib.parse.quote(n)
@@ -62,6 +65,10 @@ idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all
 <div class="tbl"><table id="wt"><thead><tr><th><button type="button" data-k="0">Ward</button></th><th><button type="button" data-k="1">Avg rent</button></th><th><button type="button" data-k="2">Left after rent</button></th><th><button type="button" data-k="3">Crimes /1,000</button></th><th><button type="button" data-k="4">Foreign residents</button></th><th><button type="button" data-k="5">Population</button></th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note">Rent: average for all rental homes in {M['rent_year']} (includes public housing, so it is lower than new listings). Crimes: reported offences in {M['crime_year']} per 1,000 residents; business and tourist areas with few residents (Chiyoda, Shibuya, Chuo) look higher because crimes against workers and visitors are counted too. Tokyo average: {tokyo_rate:.1f}.</p>
 </main>'''+foot('')
+b=AF.get('furnished_rooms_banner',{})
+if b.get('enabled'):
+    bn=f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Moving to Tokyo? Skip deposit and key money</div><p style="margin:8px 0">Rooms with ¥0 deposit, key money and agency fee (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – no deposit, no key money" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div>'
+    idx=idx.replace('</main>',bn+'</main>',1)
 write('index.html',idx)
 # ward pages
 for w in W:
@@ -73,12 +80,19 @@ for w in W:
     ph=P[w['slug']]
     def card(t,first):
         mq=urllib.parse.quote_plus(t+' Tokyo')
-        pic=f'<div class="si"><img src="{img(ph["file"],960)}" alt="{e(ph["caption"])}" loading="lazy"></div>' if first else ''
-        cap=f'<div class="sx">{e(ph["caption"])}</div><div class="sc">{credit(ph)}</div>' if first else ''
+        p=ph if first else SP.get(t)
+        pic=f'<div class="si"><img src="{img(p["file"],960)}" alt="{e(p["caption"])}" loading="lazy"></div>' if p else ''
+        cap=f'<div class="sx">{e(p["caption"])}</div><div class="sc">{credit(p)}</div>' if p else ''
         return f'<div class="sight">{pic}<div class="sb"><div class="st">{e(t)}</div>{cap}<a href="https://www.google.com/maps/search/?api=1&amp;query={mq}" target="_blank" rel="noopener" style="font-size:14px;font-weight:700">Open in Google Maps</a></div></div>'
     sightcards=''.join(card(t,i==0) for i,t in enumerate(w['sights']))
     q=w['en'].replace(' ','+')
-    food=''.join(f'<a href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener">{f}</a>' for f in ['Ramen','Sushi','Izakaya','Halal food','Vegetarian','Vietnamese food','Supermarket'])
+    def fcard(f):
+        p=FP[f]
+        return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],640)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span><span class="fg">See places in {e(w["en"])} →</span></a>'
+    food=''.join(fcard(f) for f in FP)
+    foodcredit='Food photos: '+'; '.join(f'{e(k)} – '+credit(v).replace('Photo: ','') for k,v in FP.items())
+    a=(AF['furnished_rooms_cheap_b'] if W.index(w)%2 else AF['furnished_rooms_cheap']) if w['rent']>M['wards23_rent_avg'] and AF.get('furnished_rooms_cheap',{}).get('enabled') else AF['furnished_rooms']
+    ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p><a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
     after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
@@ -99,12 +113,14 @@ for w in W:
 <div class="sights">{sightcards}</div>
 <p class="note">Photos from Wikimedia Commons under free licences, credited to each photographer.</p>
 <h2>Food nearby</h2>
-<p style="margin:0">Open Google Maps for places in {e(w["en"])}:</p>
-<div class="chips">{food}</div>
+<p style="margin:0">Tap a dish to see real places, photos and reviews in {e(w["en"])} on Google Maps.</p>
+<div class="foods">{food}</div>
+<p class="note">{foodcredit}</p>
 <h2>See the streets</h2>
 <div class="chips"><a href="https://www.youtube.com/results?search_query={e((w["en"]+" Tokyo walk").replace(" ","+"))}" target="_blank" rel="noopener">Walking videos on YouTube</a><a href="https://www.google.com/maps/search/?api=1&amp;query={e(w["en"])}+City+Tokyo" target="_blank" rel="noopener">Map of {e(w["en"])}</a></div>
 <h2>Rent</h2>
 <p>Average rent covers all rental homes in {M['rent_year']}, including older and public housing. New listings are usually higher.</p>
+{ad}
 <h2>Wards with similar or lower rent</h2>
 <div class="links">{links}</div>
 <p style="margin-top:20px"><a class="btn" href="../index.html#compare">Compare all 23 wards</a></p>
@@ -119,9 +135,12 @@ ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',des
 <h2>Sources</h2><ul>
 <li>{e(M['population_source'])}</li><li>{e(M['crime_source'])}</li><li>{e(M['rent_source'])}</li>
 <li>Japan Health Insurance Association, FY2026 premium rates (Tokyo)</li><li>Ministry of Health, Labour and Welfare, FY2026 employment insurance rates</li><li>National Tax Agency, 2026 withholding tax computer-calculation method</li></ul>
-<h2>Privacy</h2><p>This site uses no cookies, no tracking and no accounts. Salary numbers you type stay in your browser. Ward pages load photos directly from Wikimedia Commons, and food and video buttons open Google Maps and YouTube; those services see your visit under their own privacy policies.</p>
+<h2>Privacy</h2><p>This site uses no cookies, no tracking and no accounts. Salary numbers you type stay in your browser. Ward pages load photos directly from Wikimedia Commons and show one sponsored housing link (via the A8.net affiliate network, which loads a small counting image and may set cookies when you click), and food and video buttons open Google Maps and YouTube; those services see your visit under their own privacy policies.</p>
 <h2>Disclaimer</h2><p>Information is provided for general guidance only and is not tax, legal or financial advice. Check with your employer, city office or a professional for your own case.</p>
 </main>'''+foot('')
+b=AF.get('furnished_rooms_banner_wide',{})
+if b.get('enabled'):
+    ab=ab.replace('</main>',f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Furnished rooms in Tokyo from ¥38,000</div><p style="margin:8px 0">According to the provider (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – furnished rooms" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div></main>',1)
 write('about.html',ab)
 urls=[BASE+'/',BASE+'/about.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>' for u in urls)+'</urlset>\n')

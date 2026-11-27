@@ -175,8 +175,8 @@
     "other": 874
    },
    "sights": [
-    "Toyosu Market",
     "Kiyosumi Gardens",
+    "Toyosu Market",
     "Tomioka Hachiman Shrine"
    ]
   },
@@ -238,8 +238,8 @@
     "other": 992
    },
    "sights": [
-    "Haneda Airport",
     "Ikegami Honmon-ji",
+    "Haneda Airport",
     "Den-en-chōfu"
    ]
   },
@@ -259,9 +259,9 @@
     "other": 1173
    },
    "sights": [
+    "Shimokitazawa",
     "Gōtoku-ji",
-    "Todoroki Valley",
-    "Shimokitazawa"
+    "Todoroki Valley"
    ]
   },
   {
@@ -302,7 +302,7 @@
    },
    "sights": [
     "Nakano Broadway",
-    "Nakano Station (Tokyo)"
+    "Nakano Sun Mall"
    ]
   },
   {
@@ -342,8 +342,8 @@
     "other": 971
    },
    "sights": [
-    "Sunshine City, Tokyo",
     "Ikebukuro",
+    "Sunshine City",
     "Zōshigaya Kishimojin"
    ]
   },
@@ -363,8 +363,8 @@
     "other": 713
    },
    "sights": [
-    "Asukayama Park",
     "Kyū-Furukawa Gardens",
+    "Asukayama Park",
     "Akabane"
    ]
   },
@@ -385,7 +385,7 @@
    },
    "sights": [
     "Toden Arakawa Line",
-    "Nippori Station",
+    "Yanaka Ginza",
     "Arakawa Yūen"
    ]
   },
@@ -447,7 +447,7 @@
    },
    "sights": [
     "Nishiarai Daishi",
-    "Kitasenju Station",
+    "Kita-Senju",
     "Toneri Park"
    ]
   },
@@ -468,8 +468,7 @@
    },
    "sights": [
     "Shibamata Taishakuten",
-    "Horikiri Iris Garden",
-    "Kameari Station"
+    "Horikiri Iris Garden"
    ]
   },
   {
@@ -489,8 +488,7 @@
    },
    "sights": [
     "Kasai Rinkai Park",
-    "Tokyo Sea Life Park",
-    "Koiwa Station"
+    "Tokyo Sea Life Park"
    ]
   }
  ]
