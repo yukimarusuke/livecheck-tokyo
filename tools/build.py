@@ -7,6 +7,7 @@ M=D['meta']; W=D['wards']
 import urllib.parse
 P=json.load(open(os.path.join(ROOT,'data/photos.json')))
 SP=json.load(open(os.path.join(ROOT,'data/sight_photos.json')))
+LP=json.load(open(os.path.join(ROOT,'data/local_picks.json')))
 FP=json.load(open(os.path.join(ROOT,'data/food_photos.json')))
 AF=json.load(open(os.path.join(ROOT,'data/affiliates.json')))
 import hashlib
@@ -97,10 +98,14 @@ for w in W:
         p=FP[f]
         return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],960)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span>'+(f'<span class="fs">📍 {e(p["shop"])}</span><span class="fx">{e(p["shopnote"])}</span>' if p.get("shop") else '')+f'<span class="fg">See places in {e(w["en"])} →</span></a>'
     food=''.join(fcard(f) for f in FP)
+    lp=LP.get(w['slug'])
+    pick=(f'<div class="pick"><img src="{img(lp["file"],960)}" alt="{e(lp["shop"])}" loading="lazy"><div class="pb"><div class="pl">Local pick in {e(w["en"])}</div><div class="pn">{e(lp["shop"])}</div><p>{e(lp["note"])}</p><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query={urllib.parse.quote_plus(lp["q"])}" target="_blank" rel="noopener">See it on Google Maps (hours, reviews)</a><div class="sc">{credit(lp)}. Shops change, so check it is open.</div></div></div>') if lp else ''
     foodcredit='Food photos: '+'; '.join(f'{e(k)} – '+credit(v).replace('Photo: ','') for k,v in FP.items())
     a=pick_ad(w)
     ctx=f'<p style="margin:-4px 0 12px;font-weight:700">For comparison: average rent in {e(w["en"])} is {yen(w["rent"])} a month.</p>'
-    ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p>{ctx}<a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
+    bw=AF.get('furnished_rooms_banner_wide',{})
+    wbn=(f'<a href="{e(bw["url"])}" target="_blank" rel="sponsored nofollow noopener" style="display:block;margin-top:12px"><img src="{e(bw["img"])}" width="468" height="60" alt="XROSS ONE ROOM" style="max-width:100%;height:auto"></a><img src="{e(bw["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">') if bw.get('enabled') else ''
+    ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p>{ctx}<a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'{wbn}<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
     after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
@@ -123,7 +128,7 @@ for w in W:
 <p class="note">Photos from Wikimedia Commons under free licences, credited to each photographer.</p>
 <h2>Food nearby</h2>
 <p style="margin:0">Famous Tokyo spots for each dish, and a tap away: real places, photos and reviews in {e(w["en"])} on Google Maps.</p>
-<div class="foods">{food}</div>
+{pick}<div class="foods">{food}</div>
 <p class="note">{foodcredit}</p>
 <h2>See the streets</h2>
 <div class="chips"><a href="https://www.youtube.com/results?search_query={e((w["en"]+" Tokyo walk").replace(" ","+"))}" target="_blank" rel="noopener">Walking videos on YouTube</a><a href="https://www.google.com/maps/search/?api=1&amp;query={e(w["en"])}+City+Tokyo" target="_blank" rel="noopener">Map of {e(w["en"])}</a></div>

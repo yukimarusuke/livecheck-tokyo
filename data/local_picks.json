@@ -1,0 +1,146 @@
+{
+ "chiyoda": {
+  "shop": "Kanda Matsuya",
+  "file": "Kanda-Matsuya 01.jpg",
+  "author": "",
+  "note": "Long-running soba house in Kanda-Sudachō.",
+  "q": "Kanda Matsuya soba",
+  "license": ""
+ },
+ "chuo": {
+  "shop": "Mendokoro Ginzasa",
+  "file": "Shio Ramen @ Mendokoro Ginzasa @ Ginza (15053406728).jpg",
+  "author": "Guilhem Vellut",
+  "note": "Shio ramen in Ginza.",
+  "q": "Ginzasa ramen Ginza",
+  "license": ""
+ },
+ "minato": {
+  "shop": "Tsurutontan Roppongi",
+  "file": "Tsurutontan Roppongi.jpg",
+  "author": "Syced",
+  "note": "Big bowls of udon in Roppongi.",
+  "q": "Tsurutontan Roppongi",
+  "license": ""
+ },
+ "shinjuku": {
+  "shop": "Kameya",
+  "file": "Breakfast in Omoide Yokocho, Shinjuku (11920360576).jpg",
+  "author": "",
+  "note": "Quick soba counter in Omoide Yokochō, by Shinjuku Station.",
+  "q": "Kameya soba Omoide Yokocho Shinjuku",
+  "license": ""
+ },
+ "bunkyo": {
+  "shop": "Takasho",
+  "file": "Seiro soba at Takasho in Nezu, Tokyo.jpg",
+  "author": "",
+  "note": "Seiro soba in the old Nezu neighbourhood.",
+  "q": "Takasho soba Nezu",
+  "license": ""
+ },
+ "taito": {
+  "shop": "Daikokuya Tempura",
+  "file": "Tendon (Tempura over rice) @Daikoku-Ya, Asakusa, Tokyo (6639224619).jpg",
+  "author": "Naotake Murayama",
+  "note": "Tendon in Asakusa, served here since 1887.",
+  "q": "Daikokuya Tempura Asakusa",
+  "license": ""
+ },
+ "sumida": {
+  "shop": "Kototoi Dango",
+  "file": "Kototoi Dango.jpg",
+  "author": "Vantey",
+  "note": "Three-colour bean-paste dango in Mukōjima.",
+  "q": "Kototoi Dango Mukojima",
+  "license": ""
+ },
+ "koto": {
+  "shop": "Sushi Dai",
+  "file": "The Sushi Chef, Tsukiji SushiDai restaurant (14500658580).jpg",
+  "author": "",
+  "note": "Famous early-morning sushi counter, now in Toyosu Market. Photo from its old Tsukiji shop.",
+  "q": "Sushi Dai Toyosu",
+  "license": ""
+ },
+ "shinagawa": {
+  "shop": "Asari",
+  "file": "Izakaya Exterior Gotanda.jpg",
+  "author": "Japanexperterna.se",
+  "note": "Neighbourhood izakaya in Gotanda.",
+  "q": "izakaya Asari Gotanda",
+  "license": ""
+ },
+ "meguro": {
+  "shop": "Tonkatsu Taiho",
+  "file": "Tonkatsu restaurant by Koichi Suzuki in Meguro, Tokyo.jpg",
+  "author": "Koichi Suzuki",
+  "note": "Tonkatsu in Meguro 1-chōme.",
+  "q": "Tonkatsu Taiho Meguro",
+  "license": ""
+ },
+ "shibuya": {
+  "shop": "AFURI Ebisu",
+  "file": "Yuzu Shio Ramen @ Afuri @ Ebisu (14018023979).jpg",
+  "author": "Guilhem Vellut",
+  "note": "Yuzu shio ramen in Ebisu.",
+  "q": "AFURI Ebisu",
+  "license": ""
+ },
+ "nakano": {
+  "shop": "Chūka Soba Aoba",
+  "file": "中華そば青葉が提供している「中華そば」.JPG",
+  "author": "",
+  "note": "Chūka soba from Aoba, a Nakano name.",
+  "q": "Chuka Soba Aoba Nakano",
+  "license": ""
+ },
+ "suginami": {
+  "shop": "Harukiya",
+  "file": "Ogikubo chukasoba harukiya suginami 2015.jpg",
+  "author": "",
+  "note": "Classic chūka soba shop in Ogikubo.",
+  "q": "Harukiya Ogikubo",
+  "license": ""
+ },
+ "toshima": {
+  "shop": "Kissui",
+  "file": "Shio Ramen @ Kissui @ Ikebukuro (13988973012).jpg",
+  "author": "Guilhem Vellut",
+  "note": "Shio ramen in Ikebukuro.",
+  "q": "Kissui ramen Ikebukuro",
+  "license": ""
+ },
+ "kita": {
+  "shop": "Honda",
+  "file": "Shoyu Ramen @ Honda @ Kita-ku @ Tokyo (14204773414).jpg",
+  "author": "Guilhem Vellut",
+  "note": "Shoyu ramen in Kita ward.",
+  "q": "Ramen Honda Kita Tokyo",
+  "license": ""
+ },
+ "arakawa": {
+  "shop": "Kamunabi",
+  "file": "Shoyu Ramen @ Kamunabi @ Nishi-Nippori (10621633943).jpg",
+  "author": "Guilhem Vellut",
+  "note": "Shoyu ramen in Nishi-Nippori.",
+  "q": "Kamunabi ramen Nishi-Nippori",
+  "license": ""
+ },
+ "nerima": {
+  "shop": "Mendokoro Inosho",
+  "file": "Inosho Ramen restaurant @ Nerima (9672931150).jpg",
+  "author": "Guilhem Vellut",
+  "note": "Ramen shop in Shakujii-machi, Nerima.",
+  "q": "Mendokoro Inosho Nerima",
+  "license": ""
+ },
+ "adachi": {
+  "shop": "Kadoya",
+  "file": "Kado-ya Yari-kake-dango shop in Kitasenju, Tokyo (かどやの槍かけだんご, 北千住, 東京) (2005-11-13 12.35.26).jpg",
+  "author": "",
+  "note": "Yari-kake dango shop in Kita-Senju.",
+  "q": "Kadoya yarikake dango Kitasenju",
+  "license": ""
+ }
+}

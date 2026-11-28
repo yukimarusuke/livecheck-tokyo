@@ -20,3 +20,4 @@
 - Google Search Console registration (submit sitemap)
 - Named restaurants with ratings: needs Google Places API (billing account) or manual curation; awaiting owner decision.
 - Check A8 report monthly: compare BX3J6 vs BWVTE clicks; move the better one to all above-average wards.
+- Local picks missing for Ota, Setagaya, Itabashi, Katsushika, Edogawa: find a Commons photo (>=960px) of a named shop in the ward and add to data/local_picks.json.
