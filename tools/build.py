@@ -7,6 +7,7 @@ M=D['meta']; W=D['wards']
 import urllib.parse
 P=json.load(open(os.path.join(ROOT,'data/photos.json')))
 SP=json.load(open(os.path.join(ROOT,'data/sight_photos.json')))
+WD=json.load(open(os.path.join(ROOT,'data/ward_dishes.json')))
 LP=json.load(open(os.path.join(ROOT,'data/local_picks.json')))
 FP=json.load(open(os.path.join(ROOT,'data/food_photos.json')))
 AF=json.load(open(os.path.join(ROOT,'data/affiliates.json')))
@@ -95,12 +96,12 @@ for w in W:
     sightcards=''.join(card(t,i==0) for i,t in enumerate(w['sights']))
     q=w['en'].replace(' ','+')
     def fcard(f):
-        p=FP[f]
+        p=WD.get(w['slug'],{}).get(f) or FP[f]
         return f'<a class="food" href="https://www.google.com/maps/search/?api=1&amp;query={f.replace(" ","+")}+{q}+Tokyo" target="_blank" rel="noopener"><img src="{img(p["file"],960)}" alt="{e(p["caption"])}" loading="lazy"><span class="fn">{e(f)}</span>'+(f'<span class="fs">📍 {e(p["shop"])}</span><span class="fx">{e(p["shopnote"])}</span>' if p.get("shop") else '')+f'<span class="fg">See places in {e(w["en"])} →</span></a>'
     food=''.join(fcard(f) for f in FP)
     lp=LP.get(w['slug'])
     pick=(f'<div class="pick"><img src="{img(lp["file"],960)}" alt="{e(lp["shop"])}" loading="lazy"><div class="pb"><div class="pl">Local pick in {e(w["en"])}</div><div class="pn">{e(lp["shop"])}</div><p>{e(lp["note"])}</p><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query={urllib.parse.quote_plus(lp["q"])}" target="_blank" rel="noopener">See it on Google Maps (hours, reviews)</a><div class="sc">{credit(lp)}. Shops change, so check it is open.</div></div></div>') if lp else ''
-    foodcredit='Food photos: '+'; '.join(f'{e(k)} – '+credit(v).replace('Photo: ','') for k,v in FP.items())
+    foodcredit='Food photos: '+'; '.join(f'{e(k)} – '+credit(WD.get(w['slug'],{}).get(k) or v).replace('Photo: ','') for k,v in FP.items())
     a=pick_ad(w)
     ctx=f'<p style="margin:-4px 0 12px;font-weight:700">For comparison: average rent in {e(w["en"])} is {yen(w["rent"])} a month.</p>'
     bw=AF.get('furnished_rooms_banner_wide',{})

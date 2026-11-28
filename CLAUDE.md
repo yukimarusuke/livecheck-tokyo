@@ -26,3 +26,8 @@ Owner: yukimarusuke. Site: https://yukimarusuke.github.io/livecheck-tokyo/ (GitH
 - One PR card per ward page, right after the calculator. Area-specific links go in `by_ward` (only the ward the area belongs to). Keep the "PR" label, "Sponsored link…" note and rel="sponsored nofollow"; keep each A8 1x1 pixel.
 - Only state what the A8 link text or the provider page says (prices, ¥0 fees); add "according to the provider".
 - When the owner shares A8 click/conversion numbers, keep the better link in each group and disable the weaker one.
+
+## Weekly task: grow ward-specific food photos (owner request 2026-11-28)
+- Each run, add ward-specific dish photos for 2–3 more ward × dish pairs in data/ward_dishes.json (overrides the Tokyo-wide card in data/food_photos.json), and fill missing wards in data/local_picks.json (Ota, Setagaya, Itabashi, Katsushika, Edogawa first).
+- Source: Wikimedia Commons only (WebSearch with allowed_domains commons.wikimedia.org). The photo must be taken at a named shop located in that ward; original width >= 960px. Record author; shopnote states only facts from the file page or category.
+- Never copy ratings/reviews from Google, Tabelog etc. Log what was added in CHANGELOG.md.
