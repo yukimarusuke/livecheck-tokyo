@@ -2,16 +2,20 @@
 
 ## Can do autonomously
 - [ ] Vietnamese version of all pages (/vi/), with language switch
+- [ ] FAQ structured data (needs a visible FAQ section first)
 - [ ] Age 40+ option in the calculator (long-term care insurance)
 - [ ] Bonus input and annual view
-- [ ] "Compare two wards" page (side-by-side)
+- [x] "Compare two wards" page (side-by-side) (2026-11-29)
 - [ ] Guides: "Year-2 resident tax shock", "Reading a Japanese payslip", "Pension refund when leaving Japan" (official sources only)
-- [ ] Structured data (FAQ / Dataset) for search
-- [ ] Open Graph share image
+- [x] Structured data (FAQ / Dataset) for search (2026-11-29)
+- [x] Open Graph share image (2026-11-29)
 - [x] One credited Commons photo per ward (hero + first sight)
 - [ ] Add 2nd and 3rd sight photos per ward (Commons, verify author and licence on file page)
 - [ ] Fill missing author/licence names in data/photos.json
 - [ ] Room-type rent per ward (e-Stat table 113-2) once data can be fetched
+
+- [ ] Weekly food-photo task (ward_dishes / local_picks) skipped 2026-11-29: Commons and WebFetch were not reachable from the scheduled run (proxy/permission), so width/author could not be verified. Retry next run.
+- [ ] Age 40+ option: confirm the FY2026 Kyokai Kenpo long-term care rate from the official page/PDF before coding (could not open it 2026-11-29).
 
 ## Needs the owner's decision (propose, do not do)
 - Web analytics (privacy-friendly, free tier) to see traffic

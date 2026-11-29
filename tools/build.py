@@ -28,12 +28,17 @@ for w in W:
     w['fp']=w['foreign']/w['pop']*100; w['cr']=w['crime']/w['pop']*1000
 def yen(n): return '¥{:,}'.format(int(round(n)))
 def e(s): return html.escape(str(s))
-HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+HEAD0='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="EGa3n8NXKTt0AHpIV3Uw2oHDX2GeTnCiovAr9zbWNuE">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
-<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}"><meta property="og:image" content="'+BASE+'/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">{ld}
 <link rel="stylesheet" href="{rel}assets/style.css"></head><body>
-<header class="top"><div class="wrap"><a class="logo" href="{rel}index.html">LiveCheck<span>.tokyo</span></a><nav><a href="{rel}index.html#compare">Compare</a><a href="{rel}about.html">About</a></nav></div></header>'''
+<header class="top"><div class="wrap"><a class="logo" href="{rel}index.html">LiveCheck<span>.tokyo</span></a><nav><a href="{rel}index.html#compare">Wards</a><a href="{rel}compare.html">Compare</a><a href="{rel}about.html">About</a></nav></div></header>'''
+HEAD0=HEAD0.replace("'+BASE+'",BASE)
+def jl(o): return '<script type="application/ld+json">'+json.dumps(o,ensure_ascii=False).replace('</','<\\/')+'</script>'
+class _H(str):
+    def format(self,ld='',**k): return str.format(self,ld=ld,**k)
+HEAD=_H(HEAD0)
 def foot(rel,extra=''): return f'''<footer><div class="wrap">
 <p>Data: {e(M['population_source'])}; {e(M['crime_source'])}; {e(M['rent_source'])}. Pay calculation uses FY2026 rates from the Japan Health Insurance Association (Tokyo), MHLW and the National Tax Agency.</p>
 <p>All figures are estimates for guidance only, not tax or legal advice. <a href="{rel}about.html">Method, sources and privacy</a>. Updated {TODAY}.</p></div></footer>
@@ -58,7 +63,7 @@ def write(path,s):
     p=os.path.join(OUT,path); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s)
 # index
 rows=''.join(f'<tr data-rent="{w["rent"]}"><td><a href="ward/{w["slug"]}.html">{e(w["en"])}</a> <span style="color:#3D4454;font-size:13px">{e(w["ja"])}</span></td><td data-v="{w["rent"]}">{yen(w["rent"])}</td><td class="left" data-v="0">–</td><td data-v="{w["cr"]:.2f}">{w["cr"]:.1f}</td><td data-v="{w["fp"]:.2f}">{w["fp"]:.1f}%</td><td data-v="{w["pop"]}">{w["pop"]:,}</td></tr>' for w in W)
-idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all 23 wards',desc='Compare Tokyo\'s 23 wards for foreign residents: real take-home pay after tax and insurance, money left after rent, safety and foreign population. Official data.',canon=BASE+'/',rel='')+f'''
+idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all 23 wards',desc='Compare Tokyo\'s 23 wards for foreign residents: real take-home pay after tax and insurance, money left after rent, safety and foreign population. Official data.',canon=BASE+'/',rel='',ld=jl({'@context':'https://schema.org','@type':'Dataset','name':'Tokyo 23 wards: rent, reported crime and foreign residents','description':'Average rent, reported penal-code offences per 1,000 residents, population and foreign residents for each of Tokyo\'s 23 special wards, compiled from official Japanese statistics.','url':BASE+'/','isAccessibleForFree':True,'spatialCoverage':{'@type':'Place','name':'Tokyo 23 special wards, Japan'},'dateModified':TODAY,'citation':[M['population_source'],M['crime_source'],M['rent_source']],'variableMeasured':['Average monthly rent (yen)','Reported crimes per 1,000 residents','Foreign residents (%)','Population']}))+f'''
 <section class="hero photo has" style="background-image:url('{img(P["shibuya"]["file"])}')"><div class="shade"><div class="wrap"><div class="kicker">FOR PEOPLE MOVING TO TOKYO</div><h1>Where in Tokyo can you afford to live?</h1><p>See your real take-home pay after tax and insurance, then how much is left after rent in each of the 23 wards. Built on official Japanese data.</p><div class="hcredit">{e(P["shibuya"]["caption"])} · {credit(P["shibuya"])}</div></div></div></section>
 <main class="wrap">
 {CALC.format(rent='',where='',afterrent='')}
@@ -110,7 +115,7 @@ for w in W:
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
     after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
-    pg=HEAD.format(title=f'Living in {w["en"]}, Tokyo – take-home pay, rent and safety',desc=f'{w["en"]} ward ({w["ja"]}): average rent {yen(w["rent"])}, {w["fp"]:.1f}% foreign residents, {w["cr"]:.1f} crimes per 1,000 people. Calculate your take-home pay and what is left after rent.',canon=f'{BASE}/ward/{w["slug"]}.html',rel='../')+f'''
+    pg=HEAD.format(title=f'Living in {w["en"]}, Tokyo – take-home pay, rent and safety',desc=f'{w["en"]} ward ({w["ja"]}): average rent {yen(w["rent"])}, {w["fp"]:.1f}% foreign residents, {w["cr"]:.1f} crimes per 1,000 people. Calculate your take-home pay and what is left after rent.',canon=f'{BASE}/ward/{w["slug"]}.html',rel='../',ld=jl({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LiveCheck Tokyo','item':BASE+'/'},{'@type':'ListItem','position':2,'name':w['en'],'item':f'{BASE}/ward/{w["slug"]}.html'}]}))+f'''
 <section class="hero photo has" style="background-image:url('{img(P[w["slug"]]["file"])}')"><div class="shade"><div class="wrap"><div class="kicker">TOKYO · {e(w["ja"])}</div><h1>{e(w["en"])} City</h1><p>One of Tokyo's 23 special wards. Population {w["pop"]:,}, of which {w["foreign"]:,} are foreign residents.</p><div class="hcredit">{e(P[w["slug"]]["caption"])} · {credit(P[w["slug"]])}</div></div></div></section>
 <main class="wrap">
 <div class="grid">
@@ -137,9 +142,34 @@ for w in W:
 <p>Average rent covers all rental homes in {M['rent_year']}, including older and public housing. New listings are usually higher.</p>
 <h2>Wards with similar or lower rent</h2>
 <div class="links">{links}</div>
-<p style="margin-top:20px"><a class="btn" href="../index.html#compare">Compare all 23 wards</a></p>
+<p style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="../compare.html?a={w["slug"]}&amp;b={sim[0]["slug"]}">Compare {e(w["en"])} side by side</a><a class="btn" href="../index.html#compare">All 23 wards</a></p>
 </main>'''+foot('../')
     write(f'ward/{w["slug"]}.html',pg)
+# compare two wards
+CD={w['slug']:{'en':w['en'],'ja':w['ja'],'rent':w['rent'],'cr':round(w['cr'],2),'fp':round(w['fp'],2),'pop':w['pop'],'foreign':w['foreign'],'cb':{k:round(w['crime_breakdown'][k]/w['pop']*1000,2) for k,_,_ in CATS}} for w in W}
+opts=''.join(f'<option value="{w["slug"]}">{e(w["en"])} ({e(w["ja"])})</option>' for w in sorted(W,key=lambda x:x['en']))
+crows=''.join(f'<tr><td>{lab}<br><span style="color:#3D4454;font-size:13px">{sub}</span></td><td id="a_{k}"></td><td id="b_{k}"></td></tr>' for k,lab,sub in CATS)
+cmp=HEAD.format(title='Compare two Tokyo wards side by side – rent, take-home pay, safety',desc='Pick any two of Tokyo\'s 23 wards and compare average rent, money left after rent, reported crime per 1,000 residents and foreign residents. Official data.',canon=BASE+'/compare.html',rel='',ld=jl({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LiveCheck Tokyo','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'Compare two wards','item':BASE+'/compare.html'}]}))+f'''
+<main class="wrap" style="padding-top:20px"><h1>Compare two wards</h1>
+<p style="margin-top:0">Choose two wards and your monthly salary. Take-home pay is the same everywhere in Tokyo; rent is what changes.</p>
+<div class="calc" id="cmpbox">
+<div class="cmpsel"><label>Ward A<select id="wa">{opts}</select></label><label>Ward B<select id="wb">{opts}</select></label></div>
+<label for="csal">Monthly salary (yen, before tax)</label><input id="csal" inputmode="numeric" value="250,000" autocomplete="off">
+<p class="note" id="ckeep"></p>
+</div>
+<div class="tbl"><table class="cmp"><thead><tr><th></th><th id="ha"></th><th id="hb"></th></tr></thead><tbody>
+<tr><td><b>Average rent</b></td><td id="a_rent"></td><td id="b_rent"></td></tr>
+<tr><td><b>Left after rent</b><br><span style="color:#3D4454;font-size:13px">year 1 / year 2+</span></td><td id="a_left"></td><td id="b_left"></td></tr>
+<tr><td><b>Crimes per 1,000 residents</b></td><td id="a_cr"></td><td id="b_cr"></td></tr>
+{crows}
+<tr><td><b>Foreign residents</b></td><td id="a_fp"></td><td id="b_fp"></td></tr>
+<tr><td><b>Population</b></td><td id="a_pop"></td><td id="b_pop"></td></tr>
+<tr><td></td><td id="a_link"></td><td id="b_link"></td></tr>
+</tbody></table></div>
+<p class="note">Rent: average for all rental homes in {M['rent_year']} (includes public housing, so new listings are usually higher). Crimes: reported offences in {M['crime_year']} per 1,000 residents, Tokyo average {tokyo_rate:.1f}. Wards with many offices, stations or visitors show higher rates because crimes against workers and visitors are counted too. Take-home: company employee, Kyokai Kenpo Tokyo, under 40, no dependents, no bonus, FY2026 rates.</p>
+</main>
+<script>var CD={json.dumps(CD,ensure_ascii=False)};</script>'''+foot('','<script src="assets/compare.js"></script>')
+write('compare.html',cmp)
 # about
 ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',desc='How LiveCheck Tokyo calculates take-home pay and where the data comes from.',canon=BASE+'/about.html',rel='')+f'''
 <main class="wrap" style="padding-top:20px"><h1>About LiveCheck Tokyo</h1>
@@ -156,7 +186,7 @@ b=AF.get('furnished_rooms_banner_wide',{})
 if b.get('enabled'):
     ab=ab.replace('</main>',f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Furnished rooms in Tokyo from ¥38,000</div><p style="margin:8px 0">According to the provider (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – furnished rooms" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div></main>',1)
 write('about.html',ab)
-urls=[BASE+'/',BASE+'/about.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
+urls=[BASE+'/',BASE+'/compare.html',BASE+'/about.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>' for u in urls)+'</urlset>\n')
 write('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 write('.nojekyll','')

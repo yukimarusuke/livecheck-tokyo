@@ -64,3 +64,6 @@ footer{margin-top:40px;padding:24px 0 40px;font-size:13px;color:#3D4454;border-t
 .pick img{width:100%;height:220px;object-fit:cover;display:block;background:#D9DDE5}
 .pick .pb{padding:14px 16px 16px}.pick .pl{font-size:13px;font-weight:800;color:#B3261E;text-transform:uppercase;letter-spacing:.04em}
 .pick .pn{font-size:22px;font-weight:800;margin-top:2px}.pick p{margin:6px 0 12px}.pick .sc{margin-top:10px}
+.cmpsel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cmpsel label{margin-top:0}.cmpsel select{display:block;width:100%;margin-top:6px;height:48px;border-radius:10px;border:1.5px solid #141821;padding:0 8px;font-size:16px;font-family:inherit;background:#fff;color:#141821}
+table.cmp{width:100%;border-collapse:collapse}table.cmp th,table.cmp td{padding:10px 8px;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #E3E6EC;text-align:left;vertical-align:top;font-size:15px}table.cmp td:not(:first-child),table.cmp th:not(:first-child){width:34%}
+@media(max-width:420px){nav a{margin-left:12px}}
