@@ -67,3 +67,4 @@ footer{margin-top:40px;padding:24px 0 40px;font-size:13px;color:#3D4454;border-t
 .cmpsel{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cmpsel label{margin-top:0}.cmpsel select{display:block;width:100%;margin-top:6px;height:48px;border-radius:10px;border:1.5px solid #141821;padding:0 8px;font-size:16px;font-family:inherit;background:#fff;color:#141821}
 table.cmp{width:100%;border-collapse:collapse}table.cmp th,table.cmp td{padding:10px 8px;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #E3E6EC;text-align:left;vertical-align:top;font-size:15px}table.cmp td:not(:first-child),table.cmp th:not(:first-child){width:34%}
 @media(max-width:420px){nav a{margin-left:12px}}
+.faq details{border:1px solid #E3E6EC;border-radius:12px;padding:0 14px;margin:8px 0;background:#fff}.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style-position:outside}.faq details p{margin:0 0 14px}

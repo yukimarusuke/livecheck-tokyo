@@ -12,3 +12,8 @@
 - Search/share: 1200x630 Open Graph image (docs/assets/og.png, made by tools/og.js), twitter:card, JSON-LD (Dataset on home, BreadcrumbList on ward and compare pages); compare page added to sitemap.
 - Data freshness checked: population Jan 1, 2026, crime 2025 and FY2026 rates are still the latest; next updates expected Jan 2027 (population) and Mar/Apr 2027 (rates).
 - Food photos: none added this week (Commons not reachable from the scheduled run).
+
+## 2026-12-06
+- FAQ: visible "Frequently asked questions" on the home page (6 questions) and "Questions about <ward>" on every ward page (rent rank, money left after rent on ¥250,000, what the crime figures mean, foreign residents), with FAQPage JSON-LD. All numbers come from data/wards.json and calc.js at build time (build.py runs calc.js via node), so they stay in sync.
+- Data freshness: population Jan 1, 2026, crime 2025, housing survey 2023 and FY2026 rates are still the latest. TMG issued a correction notice (2026-09-10) for the Jan 1, 2026 population release; not yet checked (page not reachable from the scheduled run).
+- Food photos: none added this week (Commons not reachable from the scheduled run).

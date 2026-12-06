@@ -28,6 +28,11 @@ for w in W:
     w['fp']=w['foreign']/w['pop']*100; w['cr']=w['crime']/w['pop']*1000
 def yen(n): return '¥{:,}'.format(int(round(n)))
 def e(s): return html.escape(str(s))
+import subprocess
+CALC250=json.loads(subprocess.run(['node','-e',"process.stdout.write(JSON.stringify(require(process.argv[1])(250000)))",os.path.join(ROOT,'docs/assets/calc.js')],capture_output=True,text=True,check=True).stdout)
+def faq_html(items,title='Frequently asked questions'):
+    return '<h2 id="faq">'+e(title)+'</h2><div class="faq">'+''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in items)+'</div>'
+def faq_ld(items): return {'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in items]}
 HEAD0='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="EGa3n8NXKTt0AHpIV3Uw2oHDX2GeTnCiovAr9zbWNuE">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
@@ -63,7 +68,16 @@ def write(path,s):
     p=os.path.join(OUT,path); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s)
 # index
 rows=''.join(f'<tr data-rent="{w["rent"]}"><td><a href="ward/{w["slug"]}.html">{e(w["en"])}</a> <span style="color:#3D4454;font-size:13px">{e(w["ja"])}</span></td><td data-v="{w["rent"]}">{yen(w["rent"])}</td><td class="left" data-v="0">–</td><td data-v="{w["cr"]:.2f}">{w["cr"]:.1f}</td><td data-v="{w["fp"]:.2f}">{w["fp"]:.1f}%</td><td data-v="{w["pop"]}">{w["pop"]:,}</td></tr>' for w in W)
-idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all 23 wards',desc='Compare Tokyo\'s 23 wards for foreign residents: real take-home pay after tax and insurance, money left after rent, safety and foreign population. Official data.',canon=BASE+'/',rel='',ld=jl({'@context':'https://schema.org','@type':'Dataset','name':'Tokyo 23 wards: rent, reported crime and foreign residents','description':'Average rent, reported penal-code offences per 1,000 residents, population and foreign residents for each of Tokyo\'s 23 special wards, compiled from official Japanese statistics.','url':BASE+'/','isAccessibleForFree':True,'spatialCoverage':{'@type':'Place','name':'Tokyo 23 special wards, Japan'},'dateModified':TODAY,'citation':[M['population_source'],M['crime_source'],M['rent_source']],'variableMeasured':['Average monthly rent (yen)','Reported crimes per 1,000 residents','Foreign residents (%)','Population']}))+f'''
+cheap=min(W,key=lambda x:x['rent']); dear=max(W,key=lambda x:x['rent'])
+HFAQ=[
+ ('How much do I take home from ¥250,000 a month in Tokyo?',f"About {yen(CALC250['y1'])} a month in your first year and about {yen(CALC250['y2'])} from your second year, when resident tax starts. This is for a company employee in Tokyo (Kyokai Kenpo), under 40, no dependents and no bonus, using FY2026 rates. Health insurance is {yen(CALC250['health'])}, pension {yen(CALC250['pension'])}, employment insurance {yen(CALC250['emp'])} and income tax {yen(CALC250['itax'])}."),
+ ('Why does my take-home pay drop in my second year in Japan?',f"Resident tax is charged on the previous year's income, so most people who arrive from abroad pay none in their first year. From the second year it is taken from your salary every month. On ¥250,000 a month it is about {yen(CALC250['rtax'])} a month, assuming the same salary last year."),
+ ('Is take-home pay different in each Tokyo ward?','No. Health insurance, pension, employment insurance, income tax and the standard resident tax rate are the same in all 23 wards, so your take-home pay is the same. What changes is rent.'),
+ ('Which ward has the cheapest and the most expensive rent?',f"In the {M['rent_year']} Housing and Land Survey, average rent for all rental homes was lowest in {cheap['en']} ({yen(cheap['rent'])} a month) and highest in {dear['en']} ({yen(dear['rent'])}). The 23-ward average was {yen(M['wards23_rent_avg'])}. These averages include older and public housing, so new listings usually cost more."),
+ ('Do the crime numbers show which areas are safe?',f"They show reported offences per 1,000 residents in {M['crime_year']}. Wards with many offices, stations or visitors, such as Chiyoda, Chuo and Shibuya, show higher rates because crimes against workers and visitors are counted too, while the number of residents is small. The Tokyo average was {tokyo_rate:.1f} per 1,000."),
+ ('Where does the data come from?',f"Population: {M['population_source']}. Crime: {M['crime_source']}. Rent: {M['rent_source']}. Pay: FY2026 rates from the Japan Health Insurance Association (Tokyo), the Ministry of Health, Labour and Welfare and the National Tax Agency."),
+]
+idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all 23 wards',desc='Compare Tokyo\'s 23 wards for foreign residents: real take-home pay after tax and insurance, money left after rent, safety and foreign population. Official data.',canon=BASE+'/',rel='',ld=jl({'@context':'https://schema.org','@graph':[faq_ld(HFAQ),{'@type':'Dataset','name':'Tokyo 23 wards: rent, reported crime and foreign residents','description':'Average rent, reported penal-code offences per 1,000 residents, population and foreign residents for each of Tokyo\'s 23 special wards, compiled from official Japanese statistics.','url':BASE+'/','isAccessibleForFree':True,'spatialCoverage':{'@type':'Place','name':'Tokyo 23 special wards, Japan'},'dateModified':TODAY,'citation':[M['population_source'],M['crime_source'],M['rent_source']],'variableMeasured':['Average monthly rent (yen)','Reported crimes per 1,000 residents','Foreign residents (%)','Population']}]}))+f'''
 <section class="hero photo has" style="background-image:url('{img(P["shibuya"]["file"])}')"><div class="shade"><div class="wrap"><div class="kicker">FOR PEOPLE MOVING TO TOKYO</div><h1>Where in Tokyo can you afford to live?</h1><p>See your real take-home pay after tax and insurance, then how much is left after rent in each of the 23 wards. Built on official Japanese data.</p><div class="hcredit">{e(P["shibuya"]["caption"])} · {credit(P["shibuya"])}</div></div></div></section>
 <main class="wrap">
 {CALC.format(rent='',where='',afterrent='')}
@@ -71,6 +85,7 @@ idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all
 <p class="note" style="margin-top:0">Tap a column to sort. "Left after rent" uses your salary above and the ward's average rent.</p>
 <div class="tbl"><table id="wt"><thead><tr><th><button type="button" data-k="0">Ward</button></th><th><button type="button" data-k="1">Avg rent</button></th><th><button type="button" data-k="2">Left after rent</button></th><th><button type="button" data-k="3">Crimes /1,000</button></th><th><button type="button" data-k="4">Foreign residents</button></th><th><button type="button" data-k="5">Population</button></th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note">Rent: average for all rental homes in {M['rent_year']} (includes public housing, so it is lower than new listings). Crimes: reported offences in {M['crime_year']} per 1,000 residents; business and tourist areas with few residents (Chiyoda, Shibuya, Chuo) look higher because crimes against workers and visitors are counted too. Tokyo average: {tokyo_rate:.1f}.</p>
+'''+faq_html(HFAQ)+'''
 </main>'''+foot('')
 b=AF.get('furnished_rooms_banner',{})
 if b.get('enabled'):
@@ -115,7 +130,15 @@ for w in W:
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
     after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
-    pg=HEAD.format(title=f'Living in {w["en"]}, Tokyo – take-home pay, rent and safety',desc=f'{w["en"]} ward ({w["ja"]}): average rent {yen(w["rent"])}, {w["fp"]:.1f}% foreign residents, {w["cr"]:.1f} crimes per 1,000 people. Calculate your take-home pay and what is left after rent.',canon=f'{BASE}/ward/{w["slug"]}.html',rel='../',ld=jl({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LiveCheck Tokyo','item':BASE+'/'},{'@type':'ListItem','position':2,'name':w['en'],'item':f'{BASE}/ward/{w["slug"]}.html'}]}))+f'''
+    rank=sorted(W,key=lambda x:x['rent']).index(w)+1
+    ttl=sum(cb.values()) or 1; top=max(CATS,key=lambda c:cb[c[0]])
+    WFAQ=[
+     (f"How much is rent in {w['en']}, Tokyo?",f"Average rent for all rental homes in {w['en']} was {yen(w['rent'])} a month in the {M['rent_year']} Housing and Land Survey, {rentline}. It is number {rank} of 23 from the cheapest. The average includes older and public housing, so new listings usually cost more."),
+     (f"How much is left after rent in {w['en']} on ¥250,000 a month?",f"Take-home pay is about {yen(CALC250['y1'])} in year 1 and {yen(CALC250['y2'])} from year 2 (company employee, Kyokai Kenpo Tokyo, under 40, no dependents, FY2026 rates). After the average rent of {yen(w['rent'])}, about {yen(CALC250['y1']-w['rent'])} is left in year 1 and {yen(CALC250['y2']-w['rent'])} from year 2."),
+     (f"What do the crime figures for {w['en']} mean?",f"{w['en']} had {w['crime']:,} reported offences in {M['crime_year']}, or {w['cr']:.1f} per 1,000 residents (Tokyo average {tokyo_rate:.1f}). The largest group was {top[1].lower()} ({cb[top[0]]/ttl*100:.0f}%). Crimes against people who work in or visit the ward are counted too, so business and station areas show higher rates."),
+     (f"How many foreign residents live in {w['en']}?",f"{w['foreign']:,} of {w['pop']:,} residents ({w['fp']:.1f}%) were foreign residents on {datetime.date.fromisoformat(M['population_asof']).strftime('%B %-d, %Y')}, according to the Tokyo Metropolitan Government's Resident Basic Register."),
+    ]
+    pg=HEAD.format(title=f'Living in {w["en"]}, Tokyo – take-home pay, rent and safety',desc=f'{w["en"]} ward ({w["ja"]}): average rent {yen(w["rent"])}, {w["fp"]:.1f}% foreign residents, {w["cr"]:.1f} crimes per 1,000 people. Calculate your take-home pay and what is left after rent.',canon=f'{BASE}/ward/{w["slug"]}.html',rel='../',ld=jl({'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LiveCheck Tokyo','item':BASE+'/'},{'@type':'ListItem','position':2,'name':w['en'],'item':f'{BASE}/ward/{w["slug"]}.html'}]},faq_ld(WFAQ)]}))+f'''
 <section class="hero photo has" style="background-image:url('{img(P[w["slug"]]["file"])}')"><div class="shade"><div class="wrap"><div class="kicker">TOKYO · {e(w["ja"])}</div><h1>{e(w["en"])} City</h1><p>One of Tokyo's 23 special wards. Population {w["pop"]:,}, of which {w["foreign"]:,} are foreign residents.</p><div class="hcredit">{e(P[w["slug"]]["caption"])} · {credit(P[w["slug"]])}</div></div></div></section>
 <main class="wrap">
 <div class="grid">
@@ -143,6 +166,7 @@ for w in W:
 <h2>Wards with similar or lower rent</h2>
 <div class="links">{links}</div>
 <p style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="../compare.html?a={w["slug"]}&amp;b={sim[0]["slug"]}">Compare {e(w["en"])} side by side</a><a class="btn" href="../index.html#compare">All 23 wards</a></p>
+'''+faq_html(WFAQ,"Questions about "+w["en"])+'''
 </main>'''+foot('../')
     write(f'ward/{w["slug"]}.html',pg)
 # compare two wards
