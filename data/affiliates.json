@@ -170,5 +170,14 @@
   "w": 300,
   "h": 250,
   "note": "Third 300x250 design, same advertiser. Shown on the About page."
+ },
+ "budget_rooms_banner_halfpage": {
+  "enabled": false,
+  "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+4SNQZE+45I8+686ZL",
+  "img": "https://www25.a8.net/svt/bgt?aid=261128386290&wid=002&eno=01&mid=s00000019376001046000&mc=1",
+  "pixel": "https://www16.a8.net/0.gif?a8mat=4BGVYA+4SNQZE+45I8+686ZL",
+  "w": 300,
+  "h": 600,
+  "note": "300x600, kept off: fills a whole phone screen and would push content down."
  }
 }
