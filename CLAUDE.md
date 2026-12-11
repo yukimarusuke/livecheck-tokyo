@@ -23,7 +23,7 @@ Owner: yukimarusuke. Site: https://yukimarusuke.github.io/livecheck-tokyo/ (GitH
 
 ## Affiliate links (A8.net, クロスワンルーム)
 - All links live in data/affiliates.json; `_rules` explains placement. Never hard-code ad HTML in templates.
-- One PR card per ward page, right after the calculator. Area-specific links go in `by_ward` (only the ward the area belongs to). Keep the "PR" label, "Sponsored link…" note and rel="sponsored nofollow"; keep each A8 1x1 pixel.
+- One PR card per ward page, right after the calculator. Area-specific links go in `by_ward` (only the ward the area belongs to). Keep only the small "PR" badge (owner does not want any "Sponsored link…" sentence; do not add one back) and rel="sponsored nofollow"; keep each A8 1x1 pixel.
 - Only state what the A8 link text or the provider page says (prices, ¥0 fees); add "according to the provider".
 - When the owner shares A8 click/conversion numbers, keep the better link in each group and disable the weaker one.
 

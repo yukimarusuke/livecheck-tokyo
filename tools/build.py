@@ -90,11 +90,11 @@ idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all
 def square_ad(key='budget_rooms_banner_square'):
     q=AF.get(key,{})
     if not q.get('enabled'): return ''
-    return f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Looking for cheaper rent?</div><a href="{e(q["url"])}" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;margin-top:8px"><img src="{e(q["img"])}" width="300" height="250" alt="Sponsored banner: budget rental rooms" style="max-width:100%;height:auto"></a><img src="{e(q["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div>'
+    return f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Looking for cheaper rent?</div><a href="{e(q["url"])}" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;margin-top:8px"><img src="{e(q["img"])}" width="300" height="250" alt="Sponsored banner: budget rental rooms" style="max-width:100%;height:auto"></a><img src="{e(q["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"></div>'
 idx=idx.replace('</main>',square_ad()+'</main>',1)
 b=AF.get('furnished_rooms_banner',{})
 if b.get('enabled'):
-    bn=f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Moving to Tokyo? Skip deposit and key money</div><p style="margin:8px 0">Rooms with ¥0 deposit, key money and agency fee (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – no deposit, no key money" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div>'
+    bn=f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Moving to Tokyo? Skip deposit and key money</div><p style="margin:8px 0">Rooms with ¥0 deposit, key money and agency fee (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – no deposit, no key money" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"></div>'
     idx=idx.replace('</main>',bn+'</main>',1)
 write('index.html',idx)
 # ward pages
@@ -133,7 +133,7 @@ for w in W:
     _bs=[x for x in W if pick_ad(x) is a]
     bb=(a.get('banner_b') if a.get('banner_b') and _bs.index(w)%2 else a.get('banner')) or (bw if bw.get('enabled') and a.get('advertiser')=='XROSS ONE ROOM' else None)
     wbn=(f'<a href="{e(bb["url"])}" target="_blank" rel="sponsored nofollow noopener" style="display:block;margin-top:12px"><img src="{e(bb["img"])}" width="{bb.get("w",468)}" height="{bb.get("h",60)}" alt="Sponsored banner" style="max-width:100%;height:auto"></a><img src="{e(bb["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">') if bb else ''
-    ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p>{ctx}<a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'{wbn}<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
+    ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p>{ctx}<a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'{wbn}</div>') if a.get('enabled') else ''
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
     after='<div class="row" style="margin-top:8px;border-top:1px solid #E3E6EC;padding-top:10px"><span>Left after average rent</span><b id="left"></b></div>'
@@ -216,7 +216,7 @@ ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',des
 </main>'''+foot('')
 b=AF.get('furnished_rooms_banner_wide',{})
 if b.get('enabled'):
-    ab=ab.replace('</main>',f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Furnished rooms in Tokyo from ¥38,000</div><p style="margin:8px 0">According to the provider (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – furnished rooms" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div></main>',1)
+    ab=ab.replace('</main>',f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Furnished rooms in Tokyo from ¥38,000</div><p style="margin:8px 0">According to the provider (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – furnished rooms" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"></div></main>',1)
 ab=ab.replace('</main>',square_ad('budget_rooms_banner_square_c')+'</main>',1)
 write('about.html',ab)
 urls=[BASE+'/',BASE+'/compare.html',BASE+'/about.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
