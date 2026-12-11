@@ -216,6 +216,7 @@ ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',des
 b=AF.get('furnished_rooms_banner_wide',{})
 if b.get('enabled'):
     ab=ab.replace('</main>',f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Furnished rooms in Tokyo from ¥38,000</div><p style="margin:8px 0">According to the provider (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – furnished rooms" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div></main>',1)
+ab=ab.replace('</main>',square_ad('budget_rooms_banner_square_c')+'</main>',1)
 write('about.html',ab)
 urls=[BASE+'/',BASE+'/compare.html',BASE+'/about.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>' for u in urls)+'</urlset>\n')

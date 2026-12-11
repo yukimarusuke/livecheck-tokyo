@@ -161,5 +161,14 @@
   "w": 120,
   "h": 60,
   "note": "120x60, kept off: too small to read on phones."
+ },
+ "budget_rooms_banner_square_c": {
+  "enabled": true,
+  "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+4SNQZE+45I8+63WO1",
+  "img": "https://www29.a8.net/svt/bgt?aid=261128386290&wid=002&eno=01&mid=s00000019376001026000&mc=1",
+  "pixel": "https://www12.a8.net/0.gif?a8mat=4BGVYA+4SNQZE+45I8+63WO1",
+  "w": 300,
+  "h": 250,
+  "note": "Third 300x250 design, same advertiser. Shown on the About page."
  }
 }
