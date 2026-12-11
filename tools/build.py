@@ -130,7 +130,8 @@ for w in W:
     a=pick_ad(w)
     ctx=f'<p style="margin:-4px 0 12px;font-weight:700">For comparison: average rent in {e(w["en"])} is {yen(w["rent"])} a month.</p>'
     bw=AF.get('furnished_rooms_banner_wide',{})
-    bb=a.get('banner') or (bw if bw.get('enabled') and a.get('advertiser')=='XROSS ONE ROOM' else None)
+    _bs=[x for x in W if pick_ad(x) is a]
+    bb=(a.get('banner_b') if a.get('banner_b') and _bs.index(w)%2 else a.get('banner')) or (bw if bw.get('enabled') and a.get('advertiser')=='XROSS ONE ROOM' else None)
     wbn=(f'<a href="{e(bb["url"])}" target="_blank" rel="sponsored nofollow noopener" style="display:block;margin-top:12px"><img src="{e(bb["img"])}" width="{bb.get("w",468)}" height="{bb.get("h",60)}" alt="Sponsored banner" style="max-width:100%;height:auto"></a><img src="{e(bb["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">') if bb else ''
     ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p>{ctx}<a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'{wbn}<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
     diff=w['rent']-M['wards23_rent_avg']

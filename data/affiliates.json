@@ -124,7 +124,14 @@
    "w": 320,
    "h": 50
   },
-  "note": "A8.net text link 家賃２０,０００円台！賃貸界の革命児 + its 320x50 banner. Rotates in the low_rent group."
+  "note": "A8.net text link 家賃２０,０００円台！賃貸界の革命児 + its 320x50 banner. Rotates in the low_rent group. banner (320x50) and banner_b (468x60) alternate across the wards that show this link, for A/B in A8 reports.",
+  "banner_b": {
+   "url": "https://px.a8.net/svt/ejp?a8mat=4BGVYA+4SNQZE+45I8+5ZU29",
+   "img": "https://www27.a8.net/svt/bgt?aid=261128386290&wid=002&eno=01&mid=s00000019376001007000&mc=1",
+   "pixel": "https://www14.a8.net/0.gif?a8mat=4BGVYA+4SNQZE+45I8+5ZU29",
+   "w": 468,
+   "h": 60
+  }
  },
  "budget_rooms_banner_square": {
   "enabled": true,
