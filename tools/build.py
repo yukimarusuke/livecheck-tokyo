@@ -87,6 +87,11 @@ idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all
 <p class="note">Rent: average for all rental homes in {M['rent_year']} (includes public housing, so it is lower than new listings). Crimes: reported offences in {M['crime_year']} per 1,000 residents; business and tourist areas with few residents (Chiyoda, Shibuya, Chuo) look higher because crimes against workers and visitors are counted too. Tokyo average: {tokyo_rate:.1f}.</p>
 '''+faq_html(HFAQ)+'''
 </main>'''+foot('')
+def square_ad(key='budget_rooms_banner_square'):
+    q=AF.get(key,{})
+    if not q.get('enabled'): return ''
+    return f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Looking for cheaper rent?</div><a href="{e(q["url"])}" target="_blank" rel="sponsored nofollow noopener" style="display:inline-block;margin-top:8px"><img src="{e(q["img"])}" width="300" height="250" alt="Sponsored banner: budget rental rooms" style="max-width:100%;height:auto"></a><img src="{e(q["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div>'
+idx=idx.replace('</main>',square_ad()+'</main>',1)
 b=AF.get('furnished_rooms_banner',{})
 if b.get('enabled'):
     bn=f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Moving to Tokyo? Skip deposit and key money</div><p style="margin:8px 0">Rooms with ¥0 deposit, key money and agency fee (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – no deposit, no key money" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"><div class="adn">Sponsored link. We may earn a commission if you sign up.</div></div>'
@@ -125,7 +130,8 @@ for w in W:
     a=pick_ad(w)
     ctx=f'<p style="margin:-4px 0 12px;font-weight:700">For comparison: average rent in {e(w["en"])} is {yen(w["rent"])} a month.</p>'
     bw=AF.get('furnished_rooms_banner_wide',{})
-    wbn=(f'<a href="{e(bw["url"])}" target="_blank" rel="sponsored nofollow noopener" style="display:block;margin-top:12px"><img src="{e(bw["img"])}" width="468" height="60" alt="XROSS ONE ROOM" style="max-width:100%;height:auto"></a><img src="{e(bw["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">') if bw.get('enabled') else ''
+    bb=a.get('banner') or (bw if bw.get('enabled') and a.get('advertiser')=='XROSS ONE ROOM' else None)
+    wbn=(f'<a href="{e(bb["url"])}" target="_blank" rel="sponsored nofollow noopener" style="display:block;margin-top:12px"><img src="{e(bb["img"])}" width="{bb.get("w",468)}" height="{bb.get("h",60)}" alt="Sponsored banner" style="max-width:100%;height:auto"></a><img src="{e(bb["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">') if bb else ''
     ad=(f'<div class="ad"><span class="pr">PR</span><div class="adt">{e(a["title"])}</div><p>{e(a["body"])}</p>{ctx}<a class="btn" href="{e(a["url"])}" target="_blank" rel="sponsored nofollow noopener">{e(a["cta"])}</a>'+(f'<img src="{e(a["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0">' if a.get("pixel") else '')+f'{wbn}<div class="adn">Sponsored link. We may earn a commission if you sign up. Prices and conditions are set by the provider; check their site.</div></div>') if a.get('enabled') else ''
     diff=w['rent']-M['wards23_rent_avg']
     rentline=f'{yen(abs(diff))} {"above" if diff>0 else "below"} the 23-ward average'
@@ -193,6 +199,7 @@ cmp=HEAD.format(title='Compare two Tokyo wards side by side – rent, take-home 
 <p class="note">Rent: average for all rental homes in {M['rent_year']} (includes public housing, so new listings are usually higher). Crimes: reported offences in {M['crime_year']} per 1,000 residents, Tokyo average {tokyo_rate:.1f}. Wards with many offices, stations or visitors show higher rates because crimes against workers and visitors are counted too. Take-home: company employee, Kyokai Kenpo Tokyo, under 40, no dependents, no bonus, FY2026 rates.</p>
 </main>
 <script>var CD={json.dumps(CD,ensure_ascii=False)};</script>'''+foot('','<script src="assets/compare.js"></script>')
+cmp=cmp.replace('</main>',square_ad('budget_rooms_banner_square_b')+'</main>',1)
 write('compare.html',cmp)
 # about
 ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',desc='How LiveCheck Tokyo calculates take-home pay and where the data comes from.',canon=BASE+'/about.html',rel='')+f'''
