@@ -38,7 +38,7 @@ HEAD0='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}"><meta property="og:image" content="'+BASE+'/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">{ld}
 <link rel="stylesheet" href="{rel}assets/style.css"></head><body>
-<header class="top"><div class="wrap"><a class="logo" href="{rel}index.html">LiveCheck<span>.tokyo</span></a><nav><a href="{rel}index.html#compare">Wards</a><a href="{rel}compare.html">Compare</a><a href="{rel}about.html">About</a></nav></div></header>'''
+<header class="top"><div class="wrap"><a class="logo" href="{rel}index.html">LiveCheck<span>.tokyo</span></a><nav><a href="{rel}index.html#compare">Wards</a><a href="{rel}compare.html">Compare</a><a href="{rel}guide/index.html">Guides</a><a href="{rel}about.html">About</a></nav></div></header>'''
 HEAD0=HEAD0.replace("'+BASE+'",BASE)
 def jl(o): return '<script type="application/ld+json">'+json.dumps(o,ensure_ascii=False).replace('</','<\\/')+'</script>'
 class _H(str):
@@ -61,7 +61,7 @@ CALC='''<section class="calc" id="calc" data-rent="{rent}">
 <div class="row"><span>Income tax</span><b id="it"></b></div>
 <div class="row"><span>Resident tax</span><b id="rt"></b></div>
 {afterrent}
-<div class="warn" id="y2note" hidden><b>Year-2 shock:</b> resident tax starts in your second year in Japan, based on last year's income. Your take-home drops even if your salary stays the same.</div>
+<div class="warn" id="y2note" hidden><b>Year-2 shock:</b> resident tax starts in your second year in Japan, based on last year's income. Your take-home drops even if your salary stays the same. <a href="{rel}guide/resident-tax.html">Why this happens</a></div>
 <p class="note">FY2026 rates. Company employee in Tokyo (Kyokai Kenpo), under 40, no dependents, no bonus. Resident tax assumes the same salary last year. Take-home is the same in all 23 wards; rent is what changes.</p>
 </section>'''
 def write(path,s):
@@ -80,7 +80,7 @@ HFAQ=[
 idx=HEAD.format(title='LiveCheck Tokyo – Take-home pay, rent and safety in all 23 wards',desc='Compare Tokyo\'s 23 wards for foreign residents: real take-home pay after tax and insurance, money left after rent, safety and foreign population. Official data.',canon=BASE+'/',rel='',ld=jl({'@context':'https://schema.org','@graph':[faq_ld(HFAQ),{'@type':'Dataset','name':'Tokyo 23 wards: rent, reported crime and foreign residents','description':'Average rent, reported penal-code offences per 1,000 residents, population and foreign residents for each of Tokyo\'s 23 special wards, compiled from official Japanese statistics.','url':BASE+'/','isAccessibleForFree':True,'spatialCoverage':{'@type':'Place','name':'Tokyo 23 special wards, Japan'},'dateModified':TODAY,'citation':[M['population_source'],M['crime_source'],M['rent_source']],'variableMeasured':['Average monthly rent (yen)','Reported crimes per 1,000 residents','Foreign residents (%)','Population']}]}))+f'''
 <section class="hero photo has" style="background-image:url('{img(P["shibuya"]["file"])}')"><div class="shade"><div class="wrap"><div class="kicker">FOR PEOPLE MOVING TO TOKYO</div><h1>Where in Tokyo can you afford to live?</h1><p>See your real take-home pay after tax and insurance, then how much is left after rent in each of the 23 wards. Built on official Japanese data.</p><div class="hcredit">{e(P["shibuya"]["caption"])} · {credit(P["shibuya"])}</div></div></div></section>
 <main class="wrap">
-{CALC.format(rent='',where='',afterrent='')}
+{CALC.format(rent='',where='',afterrent='',rel='')}
 <h2 id="compare">Compare the 23 wards</h2>
 <p class="note" style="margin-top:0">Tap a column to sort. "Left after rent" uses your salary above and the ward's average rent.</p>
 <div class="tbl"><table id="wt"><thead><tr><th><button type="button" data-k="0">Ward</button></th><th><button type="button" data-k="1">Avg rent</button></th><th><button type="button" data-k="2">Left after rent</button></th><th><button type="button" data-k="3">Crimes /1,000</button></th><th><button type="button" data-k="4">Foreign residents</button></th><th><button type="button" data-k="5">Population</button></th></tr></thead><tbody>{rows}</tbody></table></div>
@@ -154,7 +154,7 @@ for w in W:
 <div class="card"><div class="l">Foreign residents</div><div class="v">{w["fp"]:.1f}%</div><div class="s">{w["foreign"]:,} people</div></div>
 <div class="card"><div class="l">Population</div><div class="v">{w["pop"]:,}</div><div class="s">as of Jan 1, 2026</div></div>
 </div>
-{CALC.format(rent=w["rent"],where=" in "+e(w["en"]),afterrent=after)}
+{CALC.format(rent=w["rent"],where=" in "+e(w["en"]),afterrent=after,rel="../")}
 {ad}
 <h2>Safety in detail</h2>
 <div class="bars">{bars}
@@ -202,12 +202,79 @@ cmp=HEAD.format(title='Compare two Tokyo wards side by side – rent, take-home 
 <script>var CD={json.dumps(CD,ensure_ascii=False)};</script>'''+foot('','<script src="assets/compare.js"></script>')
 cmp=cmp.replace('</main>',square_ad('budget_rooms_banner_square_b')+'</main>',1)
 write('compare.html',cmp)
+
+# guides (numbers come from calc.js at build time)
+SAMPLES=[200000,250000,300000,400000,500000]
+CS={x:json.loads(subprocess.run(['node','-e',"process.stdout.write(JSON.stringify(require(process.argv[1])(+process.argv[2])))",os.path.join(ROOT,'docs/assets/calc.js'),str(x)],capture_output=True,text=True,check=True).stdout) for x in SAMPLES}
+def bc(name,path): return jl({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LiveCheck Tokyo','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'Guides','item':BASE+'/guide/index.html'}]+([{'@type':'ListItem','position':3,'name':name,'item':BASE+'/'+path}] if path else [])})
+ASSUME='Company employee in Tokyo (Kyokai Kenpo), under 40, no dependents, no bonus, FY2026 rates, same salary all of the previous year.'
+GUIDES=[('resident-tax.html','The year-2 resident tax shock','Why take-home pay drops in your second year in Japan, and how much.'),('payslip.html','How to read a Japanese payslip','Every line of a typical 給与明細 explained in English, with a worked example.')]
+gi=HEAD.format(title='Guides for living and working in Tokyo – LiveCheck Tokyo',desc='Plain-English guides for people working in Tokyo: the year-2 resident tax shock and how to read a Japanese payslip.',canon=BASE+'/guide/index.html',rel='../',ld=bc('',''))+'<main class="wrap" style="padding-top:20px"><h1>Guides</h1><p style="margin-top:0">Plain-English explanations for people who work in Tokyo. Numbers are calculated with the same method as the take-home pay calculator.</p><div class="links">'+''.join(f'<a href="{f}"><b>{e(t)}</b><br><span style="font-weight:400">{e(d)}</span></a>' for f,t,d in GUIDES)+'</div></main>'+foot('../')
+write('guide/index.html',gi)
+r=CALC250
+rt_rows=''.join(f'<tr><td>{yen(x)}</td><td>{yen(CS[x]["y1"])}</td><td>{yen(CS[x]["y2"])}</td><td>−{yen(CS[x]["rtax"])}</td></tr>' for x in SAMPLES)
+RFAQ=[
+ ('Why do I pay no resident tax in my first year in Japan?','Resident tax is charged on the previous calendar year\'s income (January to December) by the city or ward where you lived on January 1. If you were not living in Japan on January 1, or had no Japanese income the year before, there is usually nothing to charge yet.'),
+ ('When does resident tax start to come out of my salary?','For company employees it is normally taken from salary in 12 monthly instalments from June to the following May. So the first deduction usually appears in a June payslip, based on the income of the year before.'),
+ ('How much is resident tax on ¥250,000 a month?',f"About {yen(CS[250000]['rtax'])} a month ({yen(CS[250000]['rtax']*12)} a year), so take-home drops from about {yen(CS[250000]['y1'])} to {yen(CS[250000]['y2'])}. {ASSUME}"),
+ ('Do I still pay resident tax if I leave Japan?','Yes. If you lived in Japan on January 1, you owe that year\'s resident tax even if you leave during the year. Ask your employer or ward office how the remaining amount will be paid before you go.'),
+]
+rp=HEAD.format(title='The year-2 resident tax shock in Japan – how much your take-home drops',desc=f"Resident tax starts in your second year in Japan. On ¥250,000 a month it is about {yen(CS[250000]['rtax'])} a month. See when it starts, why, and how much for your salary.",canon=BASE+'/guide/resident-tax.html',rel='../',ld=jl({'@context':'https://schema.org','@graph':[faq_ld(RFAQ)]})+bc('The year-2 resident tax shock','guide/resident-tax.html'))+f"""
+<main class="wrap" style="padding-top:20px"><div class="kicker" style="color:#2F4BD6">GUIDE</div><h1>The year-2 resident tax shock</h1>
+<p style="margin-top:0">Many people who move to Japan see their take-home pay fall in their second year, even though their salary did not change. The reason is <b>resident tax</b> (住民税, <i>jūminzei</i>).</p>
+<h2>What happens</h2>
+<p>Resident tax is a local tax paid to your ward and to Tokyo. It is calculated on <b>last year's income</b> and charged by the ward where you lived on <b>January 1</b>. In your first year, there is usually no Japanese income from the year before, so nothing is deducted. From the second year, the tax on your first year's income is taken from your salary every month, normally from <b>June to the following May</b>.</p>
+<p>In the 23 wards the standard rate is about 10% of taxable income (6% special ward tax plus 4% Tokyo tax), plus a small flat amount of ¥5,000 a year (including the ¥1,000 forest environment tax).</p>
+<h2>How much it is</h2>
+<div class="tbl"><table><thead><tr><th>Salary</th><th>Take-home<br>year 1</th><th>Take-home<br>year 2+</th><th>Resident<br>tax / month</th></tr></thead><tbody>{rt_rows}</tbody></table></div>
+<p class="note">{ASSUME} Estimates; your bill can differ if your income, deductions or address changed.</p>
+<h2>Example: when does it start?</h2>
+<p>Say you arrive in April 2026. On January 1, 2026 you did not live in Japan, so there is no resident tax for the year starting June 2026. On January 1, 2027 you live in Tokyo, so the ward charges tax on your April–December 2026 income, deducted from June 2027. Because that covers only nine months of income, the first bill is usually smaller; the full amount in the table above starts a year later.</p>
+<h2>What you can do</h2>
+<ul><li>Budget with the <b>year 2+</b> figure from the start. Use the <a href="../index.html#calc">calculator</a> and press "Year 2+".</li>
+<li>If you change jobs or stop working, check with your new employer or ward office how the remaining resident tax will be paid, because it may switch to bills you pay yourself.</li>
+<li>If you plan to leave Japan, ask your ward office before you go how to settle the remaining tax.</li></ul>
+{faq_html(RFAQ)}
+<p class="note">Sources: Local Tax Act rules on individual inhabitant tax as explained by the Tokyo Metropolitan Government Bureau of Taxation; calculation method on the <a href="../about.html">About page</a>. Not tax advice.</p>
+<p><a href="payslip.html">Next: how to read a Japanese payslip →</a></p>
+</main>"""+foot('../')
+write('guide/resident-tax.html',rp)
+hs=r['hs']
+ps_rows=[('基本給','Base salary','Your monthly salary before anything is taken off.',yen(250000)),
+ ('総支給額','Total pay','Base salary plus allowances (overtime, commuting, etc.). Here only base salary.',yen(250000)),
+ ('健康保険','Health insurance',f"9.85% of your standard monthly remuneration ({yen(hs)}), split 50/50 with the employer. The child and child-raising support levy (0.23%, split) is included here; some payslips show it on its own line.",'−'+yen(r['health'])),
+ ('介護保険','Long-term care insurance','Only from age 40. Not charged in this example.','¥0'),
+ ('厚生年金','Employees\' pension',f"18.3% of the standard monthly remuneration ({yen(hs)}), split 50/50 with the employer.",'−'+yen(r['pension'])),
+ ('雇用保険','Employment insurance','0.5% of your actual pay (worker share, FY2026).','−'+yen(r['emp'])),
+ ('所得税','Income tax','Withheld every month by the National Tax Agency method, after social insurance is taken off. Settled once a year in the year-end adjustment (年末調整).','−'+yen(r['itax'])),
+ ('住民税','Resident tax','Zero in your first year; from the second year based on last year\'s income.',f"¥0<br><small>year 2+: −{yen(r['rtax'])}</small>"),
+ ('控除合計','Total deductions','Everything taken off above.',f"−{yen(250000-r['y1'])}"),
+ ('差引支給額','Take-home pay','What is paid into your bank account.',f"{yen(r['y1'])}<br><small>year 2+: {yen(r['y2'])}</small>")]
+pr=''.join(f'<tr><td><b>{a}</b><br>{e(b)}</td><td>{e(c)}</td><td>{d}</td></tr>' for a,b,c,d in ps_rows)
+PFAQ=[
+ ('Why is health insurance not exactly 9.85% of my salary divided by two?',f"Health insurance and pension are charged on a standard monthly remuneration (標準報酬月額), a fixed step close to your pay, not on your exact salary. A ¥250,000 salary falls in the {yen(hs)} step."),
+ ('What is the difference between 総支給額 and 差引支給額?','総支給額 is your total pay before deductions. 差引支給額 is what is left after social insurance and taxes, the amount paid into your account.'),
+ ('Why does my income tax change in December or January?','Income tax withheld each month is an estimate. In the year-end adjustment (年末調整) your employer recalculates the tax for the whole year and refunds or collects the difference, usually in the December or January payslip.'),
+]
+pp=HEAD.format(title='How to read a Japanese payslip (給与明細) – line by line in English',desc=f"Every line of a Japanese payslip explained in English: 健康保険, 厚生年金, 雇用保険, 所得税, 住民税. Worked example for ¥250,000 a month: take-home {yen(r['y1'])}.",canon=BASE+'/guide/payslip.html',rel='../',ld=jl({'@context':'https://schema.org','@graph':[faq_ld(PFAQ)]})+bc('How to read a Japanese payslip','guide/payslip.html'))+f"""
+<main class="wrap" style="padding-top:20px"><div class="kicker" style="color:#2F4BD6">GUIDE</div><h1>How to read a Japanese payslip</h1>
+<p style="margin-top:0">A Japanese payslip (給与明細, <i>kyūyo meisai</i>) usually has three blocks: attendance (勤怠), pay (支給) and deductions (控除). Here is what each common line means, with a worked example for a monthly salary of ¥250,000.</p>
+<div class="tbl"><table class="gt"><thead><tr><th>Line</th><th>What it is</th><th>Example</th></tr></thead><tbody>{pr}</tbody></table></div>
+<p class="note">{ASSUME} Layouts and names differ between employers; allowances such as commuting (通勤手当) or overtime (時間外手当) add to total pay. Estimates, not tax advice.</p>
+<h2>Social insurance vs tax</h2>
+<p>The first four deductions are social insurance (社会保険). They pay for your health care, pension and unemployment benefits, and your employer pays about the same amount again. The last two are taxes. Income tax goes to the national government; resident tax goes to your ward and Tokyo.</p>
+<p>Try your own salary in the <a href="../index.html#calc">take-home pay calculator</a>.</p>
+{faq_html(PFAQ)}
+<p class="note">Sources: Japan Health Insurance Association FY2026 rates (Tokyo), Ministry of Health, Labour and Welfare FY2026 employment insurance rates, National Tax Agency 2026 withholding method. See the <a href="../about.html">About page</a>.</p>
+<p><a href="resident-tax.html">Related: the year-2 resident tax shock →</a></p>
+</main>"""+foot('../')
+write('guide/payslip.html',pp)
 # about
 ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',desc='How LiveCheck Tokyo calculates take-home pay and where the data comes from.',canon=BASE+'/about.html',rel='')+f'''
 <main class="wrap" style="padding-top:20px"><h1>About LiveCheck Tokyo</h1>
 <p>LiveCheck Tokyo helps people moving to Tokyo, especially from abroad, see what life in each ward really costs.</p>
 <h2>How take-home pay is calculated</h2>
-<p>For a company employee in Tokyo covered by the Japan Health Insurance Association (Kyokai Kenpo), under 40, with no dependents and no bonus: health insurance 9.85% plus the child and child-raising support levy 0.23% (FY2026, split with the employer), employees' pension 18.3% (split), employment insurance 0.5% (worker share, FY2026), income tax by the National Tax Agency's 2026 computer-calculation method, and resident tax (special ward and Tokyo standard rates) from the second year, based on last year's salary. Standard monthly remuneration grades are applied. Results are estimates and may differ from your payslip by small amounts.</p>
+<p>For a company employee in Tokyo covered by the Japan Health Insurance Association (Kyokai Kenpo), under 40, with no dependents and no bonus: health insurance 9.85% plus the child and child-raising support levy 0.23% (FY2026, split with the employer), employees' pension 18.3% (split), employment insurance 0.5% (worker share, FY2026), income tax by the National Tax Agency's 2026 computer-calculation method, and resident tax (special ward and Tokyo standard rates) from the second year, based on last year's salary. Standard monthly remuneration grades are applied. Results are estimates and may differ from your payslip by small amounts. The National Tax Agency has published new withholding tables that apply from January 2027; the income-tax line will be updated to them.</p>
 <h2>Sources</h2><ul>
 <li>{e(M['population_source'])}</li><li>{e(M['crime_source'])}</li><li>{e(M['rent_source'])}</li>
 <li>Japan Health Insurance Association, FY2026 premium rates (Tokyo)</li><li>Ministry of Health, Labour and Welfare, FY2026 employment insurance rates</li><li>National Tax Agency, 2026 withholding tax computer-calculation method</li></ul>
@@ -219,7 +286,7 @@ if b.get('enabled'):
     ab=ab.replace('</main>',f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Furnished rooms in Tokyo from ¥38,000</div><p style="margin:8px 0">According to the provider (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – furnished rooms" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"></div></main>',1)
 ab=ab.replace('</main>',square_ad('budget_rooms_banner_square_c')+'</main>',1)
 write('about.html',ab)
-urls=[BASE+'/',BASE+'/compare.html',BASE+'/about.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
+urls=[BASE+'/',BASE+'/compare.html',BASE+'/about.html',BASE+'/guide/index.html',BASE+'/guide/resident-tax.html',BASE+'/guide/payslip.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>' for u in urls)+'</urlset>\n')
 write('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 write('.nojekyll','')
