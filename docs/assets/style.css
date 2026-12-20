@@ -21,6 +21,8 @@ h2{font-size:22px;margin:30px 0 10px}
 .seg button{flex:1;height:44px;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;background:transparent;color:#141821;font-family:inherit}
 .seg button.on{background:#fff;box-shadow:0 1px 3px #14182133}
 .row{display:flex;justify-content:space-between;padding:4px 0}
+.row[hidden]{display:none}
+#cage{display:block;width:100%;margin-top:6px;height:48px;border-radius:10px;border:1.5px solid #141821;padding:0 8px;font-size:16px;font-family:inherit;background:#fff;color:#141821}
 .keep{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}.keep b{font-size:30px;color:#2F4BD6}
 .note{font-size:13px;color:#3D4454;margin-top:10px}
 .warn{margin-top:12px;background:#FFF1E6;border-radius:10px;padding:12px;font-size:14px;color:#5A2A00}

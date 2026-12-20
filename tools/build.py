@@ -30,6 +30,7 @@ def yen(n): return '¥{:,}'.format(int(round(n)))
 def e(s): return html.escape(str(s))
 import subprocess
 CALC250=json.loads(subprocess.run(['node','-e',"process.stdout.write(JSON.stringify(require(process.argv[1])(250000)))",os.path.join(ROOT,'docs/assets/calc.js')],capture_output=True,text=True,check=True).stdout)
+CALC40=json.loads(subprocess.run(['node','-e',"process.stdout.write(JSON.stringify(require(process.argv[1])(250000,{age40:true})))",os.path.join(ROOT,'docs/assets/calc.js')],capture_output=True,text=True,check=True).stdout)
 def faq_html(items,title='Frequently asked questions'):
     return '<h2 id="faq">'+e(title)+'</h2><div class="faq">'+''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in items)+'</div>'
 def faq_ld(items): return {'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in items]}
@@ -54,15 +55,17 @@ CALC='''<section class="calc" id="calc" data-rent="{rent}">
 <label for="sal">Monthly salary (yen, before tax)</label>
 <input id="sal" inputmode="numeric" value="250,000" autocomplete="off">
 <div class="seg" role="group" aria-label="Year in Japan"><button id="b1" class="on" type="button">Year 1</button><button id="b2" type="button">Year 2+</button></div>
+<div class="seg" role="group" aria-label="Your age"><button id="a1" class="on" type="button">Under 40</button><button id="a2" type="button">Age 40–64</button></div>
 <div class="keep"><span style="font-weight:600">You keep</span><b id="keep">¥0</b></div>
 <div class="row"><span>Health insurance</span><b id="hi"></b></div>
+<div class="row" id="carow" hidden><span>Long-term care insurance</span><b id="ca"></b></div>
 <div class="row"><span>Pension</span><b id="pe"></b></div>
 <div class="row"><span>Employment insurance</span><b id="em"></b></div>
 <div class="row"><span>Income tax</span><b id="it"></b></div>
 <div class="row"><span>Resident tax</span><b id="rt"></b></div>
 {afterrent}
 <div class="warn" id="y2note" hidden><b>Year-2 shock:</b> resident tax starts in your second year in Japan, based on last year's income. Your take-home drops even if your salary stays the same. <a href="{rel}guide/resident-tax.html">Why this happens</a></div>
-<p class="note">FY2026 rates. Company employee in Tokyo (Kyokai Kenpo), under 40, no dependents, no bonus. Resident tax assumes the same salary last year. Take-home is the same in all 23 wards; rent is what changes.</p>
+<p class="note">FY2026 insurance rates, <span id="txy">'''+str(CALC250['year'])+'''</span> income tax tables. Company employee in Tokyo (Kyokai Kenpo), no dependents, no bonus. Resident tax assumes the same salary last year. Take-home is the same in all 23 wards; rent is what changes.</p>
 </section>'''
 def write(path,s):
     p=os.path.join(OUT,path); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w').write(s)
@@ -186,6 +189,7 @@ cmp=HEAD.format(title='Compare two Tokyo wards side by side – rent, take-home 
 <div class="calc" id="cmpbox">
 <div class="cmpsel"><label>Ward A<select id="wa">{opts}</select></label><label>Ward B<select id="wb">{opts}</select></label></div>
 <label for="csal">Monthly salary (yen, before tax)</label><input id="csal" inputmode="numeric" value="250,000" autocomplete="off">
+<label for="cage">Age</label><select id="cage"><option value="">Under 40</option><option value="40">40–64</option></select>
 <p class="note" id="ckeep"></p>
 </div>
 <div class="tbl"><table class="cmp"><thead><tr><th></th><th id="ha"></th><th id="hb"></th></tr></thead><tbody>
@@ -197,7 +201,7 @@ cmp=HEAD.format(title='Compare two Tokyo wards side by side – rent, take-home 
 <tr><td><b>Population</b></td><td id="a_pop"></td><td id="b_pop"></td></tr>
 <tr><td></td><td id="a_link"></td><td id="b_link"></td></tr>
 </tbody></table></div>
-<p class="note">Rent: average for all rental homes in {M['rent_year']} (includes public housing, so new listings are usually higher). Crimes: reported offences in {M['crime_year']} per 1,000 residents, Tokyo average {tokyo_rate:.1f}. Wards with many offices, stations or visitors show higher rates because crimes against workers and visitors are counted too. Take-home: company employee, Kyokai Kenpo Tokyo, under 40, no dependents, no bonus, FY2026 rates.</p>
+<p class="note">Rent: average for all rental homes in {M['rent_year']} (includes public housing, so new listings are usually higher). Crimes: reported offences in {M['crime_year']} per 1,000 residents, Tokyo average {tokyo_rate:.1f}. Wards with many offices, stations or visitors show higher rates because crimes against workers and visitors are counted too. Take-home: company employee, Kyokai Kenpo Tokyo, no dependents, no bonus, FY2026 rates.</p>
 </main>
 <script>var CD={json.dumps(CD,ensure_ascii=False)};</script>'''+foot('','<script src="assets/compare.js"></script>')
 cmp=cmp.replace('</main>',square_ad('budget_rooms_banner_square_b')+'</main>',1)
@@ -208,8 +212,8 @@ SAMPLES=[200000,250000,300000,400000,500000]
 CS={x:json.loads(subprocess.run(['node','-e',"process.stdout.write(JSON.stringify(require(process.argv[1])(+process.argv[2])))",os.path.join(ROOT,'docs/assets/calc.js'),str(x)],capture_output=True,text=True,check=True).stdout) for x in SAMPLES}
 def bc(name,path): return jl({'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'LiveCheck Tokyo','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'Guides','item':BASE+'/guide/index.html'}]+([{'@type':'ListItem','position':3,'name':name,'item':BASE+'/'+path}] if path else [])})
 ASSUME='Company employee in Tokyo (Kyokai Kenpo), under 40, no dependents, no bonus, FY2026 rates, same salary all of the previous year.'
-GUIDES=[('resident-tax.html','The year-2 resident tax shock','Why take-home pay drops in your second year in Japan, and how much.'),('payslip.html','How to read a Japanese payslip','Every line of a typical 給与明細 explained in English, with a worked example.')]
-gi=HEAD.format(title='Guides for living and working in Tokyo – LiveCheck Tokyo',desc='Plain-English guides for people working in Tokyo: the year-2 resident tax shock and how to read a Japanese payslip.',canon=BASE+'/guide/index.html',rel='../',ld=bc('',''))+'<main class="wrap" style="padding-top:20px"><h1>Guides</h1><p style="margin-top:0">Plain-English explanations for people who work in Tokyo. Numbers are calculated with the same method as the take-home pay calculator.</p><div class="links">'+''.join(f'<a href="{f}"><b>{e(t)}</b><br><span style="font-weight:400">{e(d)}</span></a>' for f,t,d in GUIDES)+'</div></main>'+foot('../')
+GUIDES=[('resident-tax.html','The year-2 resident tax shock','Why take-home pay drops in your second year in Japan, and how much.'),('payslip.html','How to read a Japanese payslip','Every line of a typical 給与明細 explained in English, with a worked example.'),('pension-refund.html','Pension refund when leaving Japan','Who can claim the lump-sum withdrawal payment, how much it is, and what you give up.')]
+gi=HEAD.format(title='Guides for living and working in Tokyo – LiveCheck Tokyo',desc='Plain-English guides for people working in Tokyo: the year-2 resident tax shock, how to read a Japanese payslip and the pension refund when leaving Japan.',canon=BASE+'/guide/index.html',rel='../',ld=bc('',''))+'<main class="wrap" style="padding-top:20px"><h1>Guides</h1><p style="margin-top:0">Plain-English explanations for people who work in Tokyo. Numbers are calculated with the same method as the take-home pay calculator.</p><div class="links">'+''.join(f'<a href="{f}"><b>{e(t)}</b><br><span style="font-weight:400">{e(d)}</span></a>' for f,t,d in GUIDES)+'</div></main>'+foot('../')
 write('guide/index.html',gi)
 r=CALC250
 rt_rows=''.join(f'<tr><td>{yen(x)}</td><td>{yen(CS[x]["y1"])}</td><td>{yen(CS[x]["y2"])}</td><td>−{yen(CS[x]["rtax"])}</td></tr>' for x in SAMPLES)
@@ -243,7 +247,7 @@ hs=r['hs']
 ps_rows=[('基本給','Base salary','Your monthly salary before anything is taken off.',yen(250000)),
  ('総支給額','Total pay','Base salary plus allowances (overtime, commuting, etc.). Here only base salary.',yen(250000)),
  ('健康保険','Health insurance',f"9.85% of your standard monthly remuneration ({yen(hs)}), split 50/50 with the employer. The child and child-raising support levy (0.23%, split) is included here; some payslips show it on its own line.",'−'+yen(r['health'])),
- ('介護保険','Long-term care insurance','Only from age 40. Not charged in this example.','¥0'),
+ ('介護保険','Long-term care insurance',f"Ages 40 to 64 only: 1.62% of the standard monthly remuneration, split 50/50. Some payslips add it to health insurance.",f"¥0<br><small>age 40–64: −{yen(CALC40['care'])}</small>"),
  ('厚生年金','Employees\' pension',f"18.3% of the standard monthly remuneration ({yen(hs)}), split 50/50 with the employer.",'−'+yen(r['pension'])),
  ('雇用保険','Employment insurance','0.5% of your actual pay (worker share, FY2026).','−'+yen(r['emp'])),
  ('所得税','Income tax','Withheld every month by the National Tax Agency method, after social insurance is taken off. Settled once a year in the year-end adjustment (年末調整).','−'+yen(r['itax'])),
@@ -265,19 +269,67 @@ pp=HEAD.format(title='How to read a Japanese payslip (給与明細) – line by 
 <p>The first four deductions are social insurance (社会保険). They pay for your health care, pension and unemployment benefits, and your employer pays about the same amount again. The last two are taxes. Income tax goes to the national government; resident tax goes to your ward and Tokyo.</p>
 <p>Try your own salary in the <a href="../index.html#calc">take-home pay calculator</a>.</p>
 {faq_html(PFAQ)}
-<p class="note">Sources: Japan Health Insurance Association FY2026 rates (Tokyo), Ministry of Health, Labour and Welfare FY2026 employment insurance rates, National Tax Agency 2026 withholding method. See the <a href="../about.html">About page</a>.</p>
-<p><a href="resident-tax.html">Related: the year-2 resident tax shock →</a></p>
+<p class="note">Sources: Japan Health Insurance Association FY2026 rates (Tokyo), Ministry of Health, Labour and Welfare FY2026 employment insurance rates, National Tax Agency {r['year']} withholding method. See the <a href="../about.html">About page</a>.</p>
+<p><a href="resident-tax.html">Related: the year-2 resident tax shock →</a><br><a href="pension-refund.html">Leaving Japan? Pension refund →</a></p>
 </main>"""+foot('../')
 write('guide/payslip.html',pp)
+# guide: pension refund (rules checked 2026-12-20: JPS claim form Sept 2026 and 脱退一時金の制度 page, MHLW 2025 reform material)
+PR_T=[(6,'6–11',0.5),(12,'12–17',1.1),(24,'24–29',2.2),(36,'36–41',3.3),(48,'48–53',4.4),(60,'60 or more',5.5)]
+def pr_calc(m): g=int(round(hs*m)); t=int(g*0.2042+1e-6); return g,t,g-t
+pr_rows=''.join(f'<tr><td>{lab}</td><td>× {m}</td><td>{yen(pr_calc(m)[0])}</td><td>−{yen(pr_calc(m)[1])}</td><td>{yen(pr_calc(m)[2])}</td></tr>' for _,lab,m in PR_T)
+JPS='https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.html'
+JPSF='https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.files/A.pdf'
+JPSJ='https://www.nenkin.go.jp/service/jukyu/seido/sonota-kyufu/dattai-ichiji/20150406.html'
+MHR='https://www.mhlw.go.jp/content/12401000/001592624.pdf'
+LFAQ=[
+ ('How much pension do I get back when I leave Japan?',f"For employees' pension it is your average standard monthly pay (including bonuses) times a multiplier from 0.5 (6–11 months) to 5.5 (60 months or more). On ¥250,000 a month with no bonus, three years of coverage gives about {yen(pr_calc(3.3)[0])} before tax."),
+ ('What is the deadline?','Two years from the day you no longer have an address in Japan. After that you cannot claim.'),
+ ('Can I claim if I paid into the pension for 10 years or more?','No. With 120 months or more you qualify for a Japanese old-age pension later instead, so the lump sum is not available. Periods in a partner country can count toward the 120 months under some social security agreements.'),
+ ('Is tax taken from the payment?',"Yes, for employees' pension: 20.42% income tax is withheld. You can file a Japanese tax return to ask for a refund, through a tax agent who lives in Japan. Nothing is withheld from the national pension lump sum."),
+]
+lp_=HEAD.format(title='Pension refund when leaving Japan – how much and how to claim',desc=f"The lump-sum withdrawal payment (脱退一時金) in plain English: who can claim, how much you get, the 20.42% tax, the 2-year deadline and what you give up.",canon=BASE+'/guide/pension-refund.html',rel='../',ld=jl({'@context':'https://schema.org','@graph':[faq_ld(LFAQ)]})+bc('Pension refund when leaving Japan','guide/pension-refund.html'))+f"""
+<main class="wrap" style="padding-top:20px"><div class="kicker" style="color:#2F4BD6">GUIDE</div><h1>Pension refund when leaving Japan</h1>
+<p style="margin-top:0">If you worked in Japan and leave before you qualify for a Japanese pension, you may be able to claim part of your contributions back. It is called the <b>lump-sum withdrawal payment</b> (脱退一時金, <i>dattai ichijikin</i>) and is paid by the Japan Pension Service.</p>
+<div class="warn"><b>Think before you claim:</b> once you take the payment, all the Japanese pension coverage you built up before the claim is cancelled. It can no longer count toward a pension in Japan or be combined with another country's pension under a social security agreement.</div>
+<h2>Who can claim</h2>
+<p>All of these must be true:</p>
+<ul><li>You do not have Japanese nationality.</li>
+<li>You have at least <b>6 months</b> of coverage, and less than <b>120 months (10 years)</b>.</li>
+<li>You are no longer covered by the Japanese pension system and have no address in Japan.</li>
+<li>You have never had the right to a Japanese pension, including a disability pension or allowance.</li>
+<li>You claim within <b>2 years</b> of the day you no longer had an address in Japan.</li></ul>
+<h2>How much you get</h2>
+<p>For employees' pension (厚生年金, what company employees pay) the amount is your <b>average standard monthly pay, including bonuses, × a multiplier</b> that depends on how many months you were covered. Example for ¥250,000 a month ({yen(hs)} standard monthly remuneration) with no bonus:</p>
+<div class="tbl"><table><thead><tr><th>Months<br>covered</th><th>Multiplier</th><th>Payment<br>before tax</th><th>Tax withheld<br>(20.42%)</th><th>Paid out</th></tr></thead><tbody>{pr_rows}</tbody></table></div>
+<p class="note">Multipliers step up every 6 months; not every step is shown. They apply when your last month of coverage is April 2021 or later. Estimates only.</p>
+<p>The calculation stops at <b>60 months</b>. If you have 61 to 119 months, you are paid for 60, but all of your coverage is cancelled.</p>
+<p>If you paid the national pension (国民年金) yourself instead, the amount is fixed: from ¥53,760 (6–11 months) to ¥537,600 (60 months or more) when your last paid month is between April 2026 and March 2027. No tax is withheld from it.</p>
+<h2>Getting the tax back</h2>
+<p>You may be able to get some of the 20.42% taken from the employees' pension payment back by filing a return for "taxation on retirement income at the taxpayer's option" with the tax office for your last address in Japan. Before you leave, choose a <b>tax agent</b> (納税管理人), who can be anyone with an address in Japan, and file the notification with that tax office. Send the agent the original payment notice when it arrives.</p>
+<h2>How to claim</h2>
+<ol><li>File a moving-out notification (転出届) at your ward office.</li>
+<li>Fill in the <a href="{JPSF}" target="_blank" rel="noopener">claim form</a> (English and Japanese; other languages are on the <a href="{JPS}" target="_blank" rel="noopener">Japan Pension Service page</a>).</li>
+<li>Attach copies of your passport pages (name, date of birth, nationality, signature, residence status), a bank document showing the branch, account number and your name as holder, and your Basic Pension Number notice or pension handbook. If you did not file a moving-out notification, add proof that you no longer have an address in Japan.</li>
+<li>Send it to the Japan Pension Service so that it arrives <b>on or after your moving-out date</b>. The postal address is printed on the form.</li></ol>
+<h2>Leaving for a while, or planning to come back?</h2>
+<p>Under the form dated September 2026, people who leave on a re-entry permit can claim if they filed a moving-out notification. A pension reform law passed in June 2025 will change this: you will not be able to claim while your re-entry permit is valid. The government also plans to raise the 60-month limit to 8 years. Both start on a date to be set by cabinet order within four years of the law's promulgation (June 2025). Check the Japan Pension Service page for the current rule before you leave.</p>
+<h2>Claim, or keep the pension record?</h2>
+<ul><li><b>Keeping it may be better</b> if you might return to work in Japan, are close to 10 years, or come from a country whose agreement with Japan lets you combine pension periods.</li>
+<li>The September 2026 form lists 20 such countries, as of March 2026: Australia, Austria, Belgium, Brazil, Canada, Czech Republic, Finland, France, Germany, Hungary, India, Ireland, Luxembourg, Netherlands, Philippines, Slovakia, Spain, Sweden, Switzerland and the USA.</li></ul>
+{faq_html(LFAQ)}
+<p class="note">Sources (checked December 20, 2026): Japan Pension Service, <a href="{JPSF}" target="_blank" rel="noopener">claim form and notes</a> and <a href="{JPSJ}" target="_blank" rel="noopener">system overview (Japanese)</a>; Ministry of Health, Labour and Welfare, <a href="{MHR}" target="_blank" rel="noopener">2025 pension reform summary (Japanese)</a>. General information, not pension, tax or legal advice.</p>
+<p><a href="payslip.html">Related: how to read a Japanese payslip →</a></p>
+</main>"""+foot('../')
+write('guide/pension-refund.html',lp_)
 # about
 ab=HEAD.format(title='About LiveCheck Tokyo – method, sources and privacy',desc='How LiveCheck Tokyo calculates take-home pay and where the data comes from.',canon=BASE+'/about.html',rel='')+f'''
 <main class="wrap" style="padding-top:20px"><h1>About LiveCheck Tokyo</h1>
 <p>LiveCheck Tokyo helps people moving to Tokyo, especially from abroad, see what life in each ward really costs.</p>
 <h2>How take-home pay is calculated</h2>
-<p>For a company employee in Tokyo covered by the Japan Health Insurance Association (Kyokai Kenpo), under 40, with no dependents and no bonus: health insurance 9.85% plus the child and child-raising support levy 0.23% (FY2026, split with the employer), employees' pension 18.3% (split), employment insurance 0.5% (worker share, FY2026), income tax by the National Tax Agency's 2026 computer-calculation method, and resident tax (special ward and Tokyo standard rates) from the second year, based on last year's salary. Standard monthly remuneration grades are applied. Results are estimates and may differ from your payslip by small amounts. The National Tax Agency has published new withholding tables that apply from January 2027; the income-tax line will be updated to them.</p>
+<p>For a company employee in Tokyo covered by the Japan Health Insurance Association (Kyokai Kenpo), with no dependents and no bonus: health insurance 9.85% plus the child and child-raising support levy 0.23% (FY2026, split with the employer), long-term care insurance 1.62% for ages 40 to 64 (split), employees' pension 18.3% (split), employment insurance 0.5% (worker share, FY2026), income tax by the National Tax Agency's computer-calculation method for the current year, and resident tax (special ward and Tokyo standard rates) from the second year, based on last year's salary. Standard monthly remuneration grades are applied. Results are estimates and may differ from your payslip by small amounts. The calculator switches to the 2027 withholding rules automatically on January 1, 2027 (Japan time), and then also uses the higher minimum employment income deduction (¥740,000) that applies to resident tax from FY2027. Worked examples in the text use the {CALC250['year']} tables.</p>
 <h2>Sources</h2><ul>
 <li>{e(M['population_source'])}</li><li>{e(M['crime_source'])}</li><li>{e(M['rent_source'])}</li>
-<li>Japan Health Insurance Association, FY2026 premium rates (Tokyo)</li><li>Ministry of Health, Labour and Welfare, FY2026 employment insurance rates</li><li>National Tax Agency, 2026 withholding tax computer-calculation method</li></ul>
+<li>Japan Health Insurance Association, FY2026 premium rates (Tokyo)</li><li>Ministry of Health, Labour and Welfare, FY2026 employment insurance rates</li><li>National Tax Agency, 2026 and 2027 withholding tax computer-calculation methods</li><li>Ministry of Internal Affairs and Communications, FY2026 local tax reform (resident tax)</li><li>Japan Pension Service, lump-sum withdrawal payment</li></ul>
 <h2>Privacy</h2><p>This site uses no cookies, no tracking and no accounts. Salary numbers you type stay in your browser. Ward pages load photos directly from Wikimedia Commons and show one sponsored housing link (via the A8.net affiliate network, which loads a small counting image and may set cookies when you click), and food and video buttons open Google Maps and YouTube; those services see your visit under their own privacy policies.</p>
 <h2>Disclaimer</h2><p>Information is provided for general guidance only and is not tax, legal or financial advice. Check with your employer, city office or a professional for your own case.</p>
 </main>'''+foot('')
@@ -286,7 +338,7 @@ if b.get('enabled'):
     ab=ab.replace('</main>',f'<div class="ad" style="text-align:center"><span class="pr">PR</span><div class="adt" style="padding-right:0">Furnished rooms in Tokyo from ¥38,000</div><p style="margin:8px 0">According to the provider (Japanese site).</p><a href="{e(b["url"])}" target="_blank" rel="sponsored nofollow noopener"><img src="{e(b["img"])}" width="{b["w"]}" height="{b["h"]}" alt="XROSS ONE ROOM – furnished rooms" style="max-width:100%;height:auto"></a><img src="{e(b["pixel"])}" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0"></div></main>',1)
 ab=ab.replace('</main>',square_ad('budget_rooms_banner_square_c')+'</main>',1)
 write('about.html',ab)
-urls=[BASE+'/',BASE+'/compare.html',BASE+'/about.html',BASE+'/guide/index.html',BASE+'/guide/resident-tax.html',BASE+'/guide/payslip.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
+urls=[BASE+'/',BASE+'/compare.html',BASE+'/about.html',BASE+'/guide/index.html',BASE+'/guide/resident-tax.html',BASE+'/guide/payslip.html',BASE+'/guide/pension-refund.html']+[f'{BASE}/ward/{w["slug"]}.html' for w in W]
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>' for u in urls)+'</urlset>\n')
 write('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 write('.nojekyll','')

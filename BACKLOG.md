@@ -3,11 +3,11 @@
 ## Can do autonomously
 - [ ] Vietnamese version of all pages (/vi/), with language switch
 - [x] Visible FAQ + FAQPage structured data on home (6 Q) and every ward page (4 Q, numbers from data/calc) (2026-12-06)
-- [ ] Age 40+ option in the calculator (long-term care insurance)
+- [x] Age 40-64 option in the calculator and compare page (long-term care insurance 1.62%) (2026-12-20)
 - [ ] Bonus input and annual view
 - [x] "Compare two wards" page (side-by-side) (2026-11-29)
 - [x] Guides: "Year-2 resident tax shock", "Reading a Japanese payslip" (2026-12-13, /guide/, numbers from calc.js)
-- [ ] Guide: "Pension refund when leaving Japan" (lump-sum withdrawal payment; needs the Japan Pension Service page opened to confirm current rules)
+- [x] Guide: "Pension refund when leaving Japan" (2026-12-20). Re-check each month: cabinet-order dates for the re-entry restriction and the 8-year cap; national pension amounts change every April.
 - [x] Structured data (FAQ / Dataset) for search (2026-11-29)
 - [x] Open Graph share image (2026-11-29)
 - [x] One credited Commons photo per ward (hero + first sight)
@@ -15,11 +15,12 @@
 - [ ] Fill missing author/licence names in data/photos.json
 - [ ] Room-type rent per ward (e-Stat table 113-2) once data can be fetched
 
-- [ ] Weekly food-photo task (ward_dishes / local_picks) skipped 2026-11-29 and 2026-12-06: shell proxy blocks commons.wikimedia.org and WebFetch permission is not answered in unattended runs, so width/author cannot be verified. Owner: allow WebFetch for commons.wikimedia.org (and official stats sites) for the scheduled task, or run it once while present.
-- [ ] Age 40+ option: confirm the FY2026 Kyokai Kenpo long-term care rate from the official page/PDF before coding (could not open it 2026-11-29, 2026-12-06; official page: kyoukaikenpo.or.jp/about/business/insurance_rate/002/).
-- [ ] Population: TMG published a correction (【訂正】, press release 2026-09-10) to the Jan 1, 2026 Resident Basic Register release. Open it and check whether any ward's pop/foreign figure in data/wards.json changes (could not open 2026-12-06).
+- [ ] Weekly food-photo task (ward_dishes / local_picks) not possible since 2026-11-29: shell proxy blocks commons.wikimedia.org, and WebFetch returns "url_not_found" for Commons pages found by search (2026-12-20), so width/author cannot be verified. Owner: run it once in a session with a browser, or allow commons.wikimedia.org and upload.wikimedia.org in the network settings. Lead: "File:Takagiya shinise shibamata 2009.JPG" (Katsushika).
+- [ ] Crime: MPD already offers Jan-Nov 2026 cumulative counts (provisional); switch to full-year 2026 when published.
+- Tip: official pages open with WebFetch when the URL was first found by WebSearch (allowed_domains).
+- [x] Population correction of 2026-09-10 concerns Oshima-machi only; no ward data affected (2026-12-20)
 
-- [ ] URGENT before Jan 2027: NTA published the 令和9年分 withholding tables and computer-calculation method (nta.go.jp/publication/pamph/gensen/zeigakuhyo2027/, data/denshi_01.pdf). Update calc.js income tax (and resident-tax deductions if the 2026 reform changed them) once the PDF can be opened; switch site labels to "2027" from Jan 1. Could not open 2026-12-13 (WebFetch permission not answered, shell proxy blocks nta.go.jp).
+- [x] 2027 withholding rules in calc.js; switches by date on Jan 1, 2027 JST (2026-12-20). First run in January: rebuild so worked examples in text and FAQ also use the 2027 tables.
 
 ## Needs the owner's decision (propose, do not do)
 - Web analytics (privacy-friendly, free tier) to see traffic

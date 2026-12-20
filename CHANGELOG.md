@@ -24,3 +24,11 @@
 - About page notes that new NTA withholding tables apply from January 2027.
 - Data freshness: population Jan 1, 2026, crime 2025, housing 2023, FY2026 insurance/employment rates still latest. NEW: NTA has published 令和9年分 (2027) withholding tables; calc.js must be updated before January (official PDF not reachable from the scheduled run). TMG population correction (2026-09-10) still unchecked.
 - Food photos: none added this week (Commons not reachable from the scheduled run).
+
+## 2026-12-20
+- Calculator: National Tax Agency 2027 withholding rules added; switches automatically on January 1, 2027 (Japan time). On ¥250,000 income tax goes from ¥4,760 to ¥4,590 a month. Resident tax also uses the ¥740,000 minimum employment income deduction (FY2027 reform) from then. 2026 results unchanged.
+- Calculator and compare page: new "Age 40-64" option adding long-term care insurance (1.62%, half paid by the employee).
+- New guide: "Pension refund when leaving Japan" (/guide/pension-refund.html), from Japan Pension Service and MHLW documents.
+- New tools/test_calc.js checks calc.js against NTA worked examples and Kyokai Kenpo table rows.
+- Data freshness: health 9.85%, care 1.62%, child support levy 0.23%, employment insurance 0.5% confirmed on official documents. Population Jan 1, 2026 is the latest; its September correction concerns Oshima-machi only. Crime 2025 is the latest full year (2026 available to November, provisional). Housing survey: 2023 data kept; no new release checked this week.
+- Food photos: none added (Commons pages could not be opened).
